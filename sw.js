@@ -1,5 +1,5 @@
 /* סדנת התפקידים: offline cache. Built by source/build.py: change VERSION there, on every release. */
-const VERSION = "roles-2026-12-09f";
+const VERSION = "roles-2026-12-09g";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

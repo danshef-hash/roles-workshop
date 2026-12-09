@@ -758,6 +758,21 @@
     bumpUI()
   }
   window.openArena = openGym;
+  /* the tiles of a role's English name, for the monthly check: the parts of the name and a few that do not belong */
+  window.__nameTiles = function(id) {
+    var r = BY[id];
+    if (!r) return null;
+    var tg = tilesFor(r, "en"),
+      dn = distractors(r, "en", tg, tg.length >= 3 ? 2 : 3);
+    return {
+      target: tg.map(function(t) {
+        return { t: t.t, sp: t.sp };
+      }),
+      extra: dn.map(function(t) {
+        return { t: t.t, sp: t.sp };
+      })
+    };
+  };
 
   function route(mode, arg) {
     stopAll();

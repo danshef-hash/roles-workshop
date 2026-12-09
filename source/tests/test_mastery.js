@@ -80,6 +80,21 @@ check("an en flag that is not 0 or 1 is ignored", lv("copy") === 2);
 save({ srs: { "copy:a": { b: 4, due: 1, en: 0 } }, gym: { r: { copy: { en: 3 } } } });
 check("the arena can still show recall when the review flag says no", lv("copy") === 2);
 
+/* ---------- the monthly check ---------- */
+save({ gym: { r: { copy: { en: 4 } } }, check: { v: 1, m: { "2026-12": { ids: ["copy", "content"], ans: [0, 1], t: 1, fin: 2 } } } });
+check("arena recall, wrong in the latest check: recognises", lv("copy") === 1);
+save({ gym: { r: { content: { en: 4 } } }, check: { v: 1, m: { "2026-12": { ids: ["copy", "content"], ans: [0, 1], t: 1, fin: 2 } } } });
+check("arena recall, right in the latest check: recalls", lv("content") === 2);
+save({ gym: { r: { copy: { en: 4 } } }, check: { v: 1, m: { "2026-11": { ids: ["copy"], ans: [0], fin: 1 }, "2027-01": { ids: ["copy"], ans: [1], fin: 3 } } } });
+check("only the latest finished check counts", lv("copy") === 2);
+save({ gym: { r: { copy: { en: 4 } } }, check: { v: 1, m: { "2026-12": { ids: ["copy"], ans: [0], fin: 1 }, "2027-01": { ids: ["copy"], ans: [null] } } } });
+check("a check that is not finished does not count", lv("copy") === 1);
+save({ srs: { "copy:a": { b: 4, due: 1, en: 1 } }, check: { v: 1, m: { "2026-12": { ids: ["copy"], ans: [0], fin: 1 } } } });
+check("review recall after the check (en back to 1): recalls", lv("copy") === 2);
+save({ check: "{broken" });
+ok = true; try { M.counts(); } catch (e) { ok = false; }
+check("a damaged check key: no error", ok);
+
 /* ---------- level 3: uses it ---------- */
 save({ srs: srs({ "copy:a": 3, "copy:b": 3, "copy:c": 2 }) });
 check("a 3, b 3, c 2: uses it", lv("copy") === 3);
@@ -91,8 +106,9 @@ save({ srs: srs({ "copy:b": 3, "copy:c": 2 }), gym: { r: { copy: { en: 4 } } } }
 check("arena recall plus b and c: uses it", lv("copy") === 3);
 
 /* ---------- damaged or odd saved progress never breaks it ---------- */
+var ok;
 save({ srs: "{not json", learned: "null", journey: "[1,2]", gym: "5", gx: "\"x\"" });
-var ok = true; try { c = M.counts(); } catch (e) { ok = false; }
+ok = true; try { c = M.counts(); } catch (e) { ok = false; }
 check("damaged keys count as empty", ok && c[0] === N, c && c.join(","));
 save({ srs: { "copy:a": { due: 3 }, "content:a": { b: "4" }, "proof:a": null } });
 check("a card with no box or a box that is not a number: box 0, but the card is there", lv("copy") === 1 && lv("content") === 1);

@@ -36,7 +36,7 @@ def readme_number(pattern):
 
 # Every key the app keeps under "ra:". Values are JSON unless the key is in TEXT_KEYS (the guard's RAW list).
 KNOWN_KEYS = {
-    "learned", "srs", "srsNew", "focus", "days", "termsKnown", "mx", "lib", "gym", "journey", "learn", "lessons", "daily",
+    "learned", "srs", "srsNew", "focus", "days", "termsKnown", "mx", "lib", "gym", "journey", "learn", "lessons", "daily", "check",
     "last", "tab", "pmode", "fmode", "theme", "welcomed", "storyhint", "swiped", "gx", "srole", "steam", "smode",
     "slang", "cloud", "__t", "__ts", "__mig",
 }
@@ -520,6 +520,93 @@ async def levels_on_home(t, where):
     return want
 
 
+# saved progress with 46 roles met, 24 of them recalled in English (some due today): enough for the monthly check
+DEMO = r"""() => {
+  const day = Math.floor((Date.now() - 6e4 * new Date().getTimezoneOffset()) / 864e5);
+  const ids = ROLES.slice().sort((a, b) => (TIER[a.id] || 3) - (TIER[b.id] || 3)).map(r => r.id);
+  const srs = {}, learned = {}, met = {};
+  ids.slice(0, 46).forEach((id, i) => {
+    learned[id] = Date.now() - 864e6; met[id] = day - 20 + (i % 15);
+    srs[id + ":a"] = { b: i < 24 ? 3 + (i % 3) : 1 + (i % 2), due: day + (i % 4 === 0 ? 0 : 2) };
+  });
+  const out = { "ra:srs": srs, "ra:learned": learned, "ra:journey": { v: 1, n: 3, met: met, miss: {}, ask: {}, days: {} }, "ra:welcomed": true, "ra:storyhint": true };
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, JSON.stringify(v)]));
+}"""
+
+
+async def monthly_check(b, base):
+    """the monthly check: locked, ready, put off, no hints, no feedback, score, back to 'recognises', resume, next month"""
+    ctx, pg, t = await new_page(b, base)
+    if await pg.locator("[data-welcome]").count():
+        await t.tap("[data-welcome]")
+    check("check: locked for a new user", await pg.evaluate("MCHECK.status()") == "locked" and "נפתחת אחרי" in await t.text("#mcCard"))
+    seed = await pg.evaluate(DEMO)
+    await ctx.close()
+
+    when = datetime.datetime(2026, 12, 15, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=2)))
+    ctx, pg, t = await new_page(b, base, seed=seed, clock=when)
+    check("check: ready once enough roles were met", await pg.evaluate("MCHECK.status()") == "ready")
+    check("check: home shows the December banner", "הבדיקה של דצמבר מחכה" in await t.text(".mc-ban"))
+    await t.tap('.mc-ban [data-mc="later"]')
+    check("check: 'later' hides the banner for today", await pg.locator(".mc-ban").count() == 0)
+    await t.tap('nav.ap-tabs button[data-tab="prac"]')
+    await t.tap('#mcCard [data-mc="go"]')
+    check("check: opens with 20 roles", await t.visible("#mc") and await t.text("#mc .mc-n") == "1 / 20")
+    pick = """() => { const e = MCHECK.state().m['2026-12'], id = e.ids[e.ans.indexOf(null)], r = ROLES.find(x => x.id === id);
+      return [id, r.does, r.he, r.en, __nameTiles(id).target.map(x => x.t), MASTERY.levelOf(id)]; }"""
+    right, wrong_l2, feedback = 0, [], False
+    for i in range(20):
+        rid, does, he, en, target, lv = await pg.evaluate(pick)
+        body = await t.text("#mc .mc-body")
+        if i == 0:
+            check("check: an item shows only what the role does", await t.text("#mc .mc-does") == does and he not in body and en.split("·")[0].strip() not in body)
+            check("check: no hint button", await pg.locator("#mc .gy-hint, #mc [data-hint]").count() == 0)
+        if i < 6:
+            for part in target:
+                idx = await pg.evaluate("p => [...document.querySelectorAll('#mc [data-mct]')].findIndex(b => b.textContent === p && !b.disabled)", part)
+                await pg.locator("#mc [data-mct]").nth(idx).click()
+            await t.tap('#mc [data-mc="ok"]')
+            right += 1
+        else:
+            if lv >= 2:
+                wrong_l2.append(rid)
+            await t.tap('#mc [data-mc="dunno"]')
+        if i < 19 and ("✓" in await t.text("#mc .mc-body") or "✗" in await t.text("#mc .mc-body") or await pg.locator("#mc .gx-fb:not([hidden]), #mc .ok, #mc .no").count()):
+            feedback = True
+        if i == 2:   # leave in the middle and come back
+            await t.tap("#mc .mc-x")
+            await t.tap('nav.ap-tabs button[data-tab="home"]')
+            check("check: half done, home says so", "באמצע" in await t.text(".mc-ban") or await pg.evaluate("MCHECK.status()") == "going")
+            await t.tap('nav.ap-tabs button[data-tab="prac"]')
+            await t.tap('#mcCard [data-mc="go"]')
+            check("check: comes back at the next item", await t.text("#mc .mc-n") == "4 / 20")
+    check("check: nothing says right or wrong before the end", not feedback)
+    check("check: the score at the end", await t.text("#mc .mc-big b") == str(right) and await pg.locator("#mc .mc-list li").count() == 20)
+    saved = json.loads(await pg.evaluate("() => localStorage.getItem('ra:check')"))
+    m = saved.get("m", {}).get("2026-12", {})
+    check("check: saved with its answers and when it ended", m.get("fin") and m.get("ans", []).count(1) == right and len(m.get("ids", [])) == 20)
+    if wrong_l2:
+        back = await pg.evaluate("ids => ids.map(id => [MASTERY.levelOf(id), JSON.parse(localStorage.getItem('ra:srs'))[id + ':a']])", wrong_l2)
+        check("check: a recalled role that did not come goes back to 'recognises' and is due for review", all(l == 1 and c.get("en") == 0 for l, c in back), str(back[:2]))
+    await t.tap('#mc [data-mc="close"]')
+    check("check: the practice card shows the score", f"{right} מתוך 20" in await t.text("#mcCard"))
+    await t.tap('nav.ap-tabs button[data-tab="home"]')
+    check("check: no banner once it is done", await pg.locator(".mc-ban").count() == 0)
+    check("check: no page errors", not t.errors, " | ".join(t.errors)[:300])
+    kept = {k: v for k, v in (await pg.evaluate(LS_ALL)).items() if k.startswith("ra:")}
+    await ctx.close()
+
+    ctx, pg, t = await new_page(b, base, seed=kept, clock=datetime.datetime(2027, 1, 2, 10, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=2))))
+    check("check: a new month brings a new check", await pg.evaluate("MCHECK.status()") == "ready" and "ינואר" in await t.text(".mc-ban"))
+    await t.tap('nav.ap-tabs button[data-tab="prac"]')
+    await t.tap('#mcCard [data-mc="hist"]')
+    check("check: earlier results stay", "דצמבר" in await t.text("#mc .mc-end"))
+    await t.tap('#mc [data-mc="close"]')
+    await t.no_sideways("check")
+    check("check: no page errors in the new month", not t.errors, " | ".join(t.errors)[:300])
+    await ctx.close()
+
+
 def keeps(old, new, path=""):
     """everything saved before is still there: object keys stay, lists do not get shorter (values may change)"""
     if isinstance(old, dict):
@@ -619,9 +706,11 @@ async def main():
                 check(f"{name}: no page errors", not t.errors, " | ".join(t.errors)[:300])
                 await ctx.close()
 
+            # --- 4. the monthly check
+            await monthly_check(b, base)
             await b.close()
 
-            # --- 4. report: small touch targets seen in the tour (never fails)
+            # --- 5. report: small touch targets seen in the tour (never fails)
             tiny = sorted(((s, w) for w, s in TOUR_SMALL.items()), key=lambda x: x[0])
             u44 = [x for x in tiny if x[0] < 44]
             print(f"\nreport  touch targets seen in the tour: {len(u44)} under 44px, {len(tiny)} under 48px (phase 4 aims for 48)")

@@ -1807,7 +1807,7 @@
         q[e.id].lv >= 2 && j++, q[e.id].due && C++
       });
       var R = v ? '<button class="go sky-go" data-go="prac" data-pm="srs"><span>להתחיל את החזרה של היום</span><b>' + v + "</b></button>" : L ? W ? '<p class="sky-done">סיימתם את היום. השמיים יחכו לכם מחר.</p>' + (M().length ? '<button class="abtn sky-more" data-boost="tip">' + M().length + ' שמות מחכים לבדיקה. שתי דקות של "על קצה הלשון"</button>' : '<button class="abtn sky-more" data-gx>בא לכם עוד? סבב מעורב של עשרה סיבובים</button>') : '<button class="go sky-go" data-go="prac" data-pm="terms"><span>חמש מילים מקצועיות</span></button>' : (window.__JR ? __JR.hero() : '<button class="go sky-go" data-open="' + b.id + '"><span>לפתוח את תפקיד היום: ' + a(b.he) + "</span></button>");
-      window.DAILY && (R = DAILY.hero()), A += '<section class="sky-hero"><p class="date">יום ' + s[E.getDay()] + ", " + E.getDate() + " " + i[E.getMonth()] + '</p><h2 class="sky-h">השמיים שלך</h2><p class="sky-main"><b>' + j + '</b><span>מתוך ' + ROLES.length + ' תפקידים<br>שאני שולף באנגלית</span></p>' + function(e) {
+      window.DAILY && (R = DAILY.hero()), window.MCHECK && (R = MCHECK.banner() + R), A += '<section class="sky-hero"><p class="date">יום ' + s[E.getDay()] + ", " + E.getDate() + " " + i[E.getMonth()] + '</p><h2 class="sky-h">השמיים שלך</h2><p class="sky-main"><b>' + j + '</b><span>מתוך ' + ROLES.length + ' תפקידים<br>שאני שולף באנגלית</span></p>' + function(e) {
         var t = '<svg class="sky" viewBox="0 0 330 304" role="group" aria-label="השמיים שלך: כל ' + ROLES.length + ' התפקידים לפי משפחה">';
         return H.E.forEach(function(e) {
           var a = H.P[e[0]],

@@ -6,7 +6,9 @@
                       name failed (en: 0 on the card, written since phase 2c); or English strength 3+ in the arena
      3 משתמש          recalls it and knows when to pick it and what to write: also card b ("who fits?") in box 3 or
                       higher and card c ("the nuance") in box 2 or higher
-   Reads ra:srs, ra:learned, ra:journey, ra:gym and ra:gx. Any of them can be missing or damaged: it counts as empty. */
+   The monthly check (check.js) marks a role it got wrong on its card a (en: 0, so the review brings it back); a role
+   that recalls only through the arena loses that until the next check. Reads ra:srs, ra:learned, ra:journey, ra:gym,
+   ra:gx and ra:check. Any of them can be missing or damaged: it counts as empty. */
 var MASTERY = function() {
   var RECALL_BOX = 3;   /* box 3: the name came back twice, a day apart. Box 4 would also need it after a 3-day gap */
   var LV = [
@@ -26,9 +28,22 @@ var MASTERY = function() {
   }
 
   /* everything the levels depend on, read once */
+  /* roles that did not come in the latest finished monthly check */
+  function failed() {
+    var c = read("check"), m = c.m && typeof c.m === "object" ? c.m : {}, last = null, out = {};
+    Object.keys(m).forEach(function(k) {
+      if (m[k] && m[k].fin && Array.isArray(m[k].ids) && Array.isArray(m[k].ans) && (!last || k > last)) last = k;
+    });
+    if (last) m[last].ids.forEach(function(id, i) {
+      if (m[last].ans[i] !== 1) out[id] = 1;
+    });
+    return out;
+  }
+
   function snapshot() {
     var j = read("journey"), g = read("gym"), x = read("gx");
     return {
+      failed: failed(),
       srs: read("srs"),
       learned: read("learned"),
       met: j.met && typeof j.met === "object" ? j.met : {},
@@ -65,13 +80,14 @@ var MASTERY = function() {
       met: s.met[id] != null,
       en: num(g.en),
       he: num(g.he),
-      right: Array.isArray(x) ? num(x[0]) : 0
+      right: Array.isArray(x) ? num(x[0]) : 0,
+      failed: !!s.failed[id]
     };
   }
 
   function fromFacts(f) {
     if (!(f.learned || f.met || f.card || f.en >= 1 || f.he >= 1 || f.right >= 1)) return 0;
-    if (!((f.a >= RECALL_BOX && f.aen !== 0) || f.en >= 3)) return 1;
+    if (!((f.a >= RECALL_BOX && f.aen !== 0) || (f.en >= 3 && !f.failed))) return 1;
     return f.b >= 3 && f.c >= 2 ? 3 : 2;
   }
 

@@ -1,0 +1,213 @@
+/* The monthly check (phase 2): the banner on home, the card in the practice tab, the check itself and its results.
+   The name tiles use the arena's styles (gym.css). */
+html.mc-lock body {
+  overflow: hidden
+}
+.mc .gx-top {
+  gap: 12px
+}
+.mc-h {
+  flex: 1;
+  font-weight: 700
+}
+.mc-n {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted)
+}
+.mc-k {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--act)
+}
+.mc-does {
+  margin: 0 0 6px;
+  font-size: 21px;
+  line-height: 1.45;
+  font-weight: 600
+}
+.mc-act {
+  margin-top: 6px
+}
+.mc-act .go {
+  display: block;
+  width: 100%;
+  min-height: 52px
+}
+.mc-act .go:disabled {
+  opacity: .4
+}
+.mc-act div {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px
+}
+.mc-act .abtn {
+  flex: 1;
+  min-height: 48px
+}
+.mc-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center
+}
+
+/* results */
+.mc-end {
+  text-align: center;
+  padding-top: 10px
+}
+.mc-big {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 10px
+}
+.mc-big b {
+  font-family: var(--f-display);
+  font-size: 72px;
+  line-height: .9;
+  color: var(--star)
+}
+.mc-big span {
+  text-align: start;
+  font-weight: 600;
+  line-height: 1.35
+}
+.mc-past {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--muted)
+}
+.mc-d {
+  margin: 0 auto 14px;
+  max-width: 34ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted)
+}
+.mc-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 4px 14px;
+  text-align: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-l)
+}
+.mc-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border)
+}
+.mc-list li:first-child {
+  border-top: 0
+}
+.mc-list i {
+  font-style: normal;
+  font-weight: 700;
+  width: 22px;
+  text-align: center
+}
+.mc-list li.ok i {
+  color: var(--green)
+}
+.mc-list li.no i {
+  color: var(--red)
+}
+.mc-list span {
+  display: flex;
+  flex-direction: column
+}
+.mc-list small {
+  color: var(--muted);
+  font-size: 13px
+}
+.mc-end>.go {
+  display: block;
+  width: 100%;
+  min-height: 52px
+}
+
+/* home banner */
+.mc-ban {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--act);
+  border-radius: var(--r-l);
+  background: var(--act-soft)
+}
+.mc-ban p {
+  margin: 0 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px
+}
+.mc-ban span {
+  font-size: 13.5px;
+  color: var(--muted)
+}
+.mc-ban div {
+  display: flex;
+  gap: 10px
+}
+.mc-ban .go {
+  flex: 2;
+  min-height: 48px
+}
+.mc-ban .abtn {
+  flex: 1;
+  min-height: 48px
+}
+
+/* practice card */
+.mc-c {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-l);
+  padding: 14px 16px 16px;
+  margin: 0 0 16px
+}
+.mc-c-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px
+}
+.mc-c-h h3 {
+  margin: 0;
+  font-size: 18px
+}
+.mc-c-h span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted)
+}
+.mc-c-h span.ok {
+  color: var(--star-t)
+}
+.mc-c p {
+  margin: 8px 0 12px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5
+}
+.mc-c .go {
+  display: block;
+  width: 100%;
+  min-height: 50px
+}
+.mc-c .mc-hist {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  min-height: 46px
+}
