@@ -228,9 +228,11 @@
     })
   }
 
-  /* ---------- link to the app's memory matrix (mx) ---------- */
-  var mxC = null,
-    flushT = 0;
+  /* ---------- link to the app's memory matrix (mx) ----------
+     ra:mx counts trouble, the same way the app does: a miss adds to a role's count in that language and lists it
+     for the names drill, a right answer takes from the count once the role is listed. Until phase 3b the arena
+     counted the other way (a right answer added), and read the count as strength. */
+  var flushT = 0;
 
   function mxRead() {
     try {
@@ -254,16 +256,9 @@
     }
   }
 
-  function mxScore(id, l) {
-    mxC = mxC || mxRead();
-    var x = mxC.r[id];
-    return x ? (x[l] || 0) : 0
-  }
-
   function flush() {
     clearTimeout(flushT);
     flushT = setTimeout(function() {
-      mxC = null;
       try {
         document.dispatchEvent(new CustomEvent("syncload"))
       } catch (e) {}
@@ -284,8 +279,8 @@
           lap: 0,
           slow: 0
         });
-      if (ok) {
-        n[l] = r1((n[l] || 0) + 1);
+      if (!ok) {   /* a miss: like the app's misses, half a point, and the role waits for today's names drill */
+        n[l] = r1((n[l] || 0) + .5);
         n.nb = 0;
         n.nd = d;
         var ls = (n.ls || "").split(",").filter(Boolean);
@@ -296,7 +291,7 @@
           ids: []
         };
         if (v.today.ids.indexOf(id) < 0) v.today.ids.push(id)
-      } else if (n.ls) {
+      } else if (n.ls) {   /* right, on a listed role: a point off; at 0 its next drill moves 1, 3, then 7 days on */
         n[l] = r1((n[l] || 0) - 1);
         if ((n.he || 0) + (n.en || 0) <= 0) {
           n.nb = Math.min(4, (n.nb || 0) + 1);
@@ -304,7 +299,6 @@
         } else n.nd = d + 1
       }
       localStorage.setItem("ra:mx", JSON.stringify(v));
-      mxC = v;
       flush()
     } catch (e) {}
   }
@@ -316,15 +310,12 @@
         k = [a, b].sort().join("|");
       v.cx[k] = Math.min(6, (v.cx[k] || 0) + 1);
       localStorage.setItem("ra:mx", JSON.stringify(v));
-      mxC = v;
       flush()
     } catch (e) {}
   }
 
-  function strength(id, l) {
-    l = l || "en";
-    var g = (S.r[id] || {})[l] || 0;
-    return Math.max(g, Math.min(5, Math.floor(mxScore(id, l))))
+  function strength(id, l) {   /* the arena's own record, 0-5 (ra:gym) */
+    return (S.r[id] || {})[l || "en"] || 0
   }
 
   function grade(id, l, ok) {

@@ -421,6 +421,44 @@ async def tour(t, skip=()):
         await t.close_all()
         check("arena: closes", not await t.visible("#gym"))
 
+    async def arena_trouble():
+        """the arena counts trouble in ra:mx the way the app does (phase 3b): every role starts listed with 2 points in
+        English; a right answer takes one point off its role, a miss adds half a point"""
+        await t.close_all()
+        await pg.evaluate("""() => { const d = Math.floor((Date.now() - 6e4 * new Date().getTimezoneOffset()) / 864e5), r = {};
+            ROLES.forEach(x => { r[x.id] = { he: 0, en: 2, lap: 0, slow: 0, ls: 'en', nb: 0, nd: d }; });
+            localStorage.setItem('ra:mx', JSON.stringify({ r: r, cx: {}, today: { d: 0, ids: [] } }));
+            document.dispatchEvent(new CustomEvent('syncload')); }""")
+        await open_more(t)
+        await t.tap("#gyEntry")
+        modes = await pg.evaluate("() => [...document.querySelectorAll('#gym [data-gym]')].filter(b => !b.classList.contains('dis') && b.getAttribute('aria-disabled') !== 'true').map(b => b.dataset.gym)")
+        mode = next((m for m in ("zoom", "listen") if m in modes), None)
+        check("arena trouble: a multiple-choice mode is open to play", bool(mode), ", ".join(modes))
+        if not mode:
+            return
+        await t.tap(f'#gym [data-gym="{mode}"]')
+        opt = "#gym [data-gzo], #gym [data-glo]"
+        mx = "() => { const v = JSON.parse(localStorage.getItem('ra:mx')); return Object.fromEntries(Object.entries(v.r).map(([k, x]) => [k, x.en])); }"
+        seen = {"right": 0, "miss": 0}
+        for i in range(6):
+            if not await pg.locator(opt).count():
+                break
+            before = await pg.evaluate(mx)
+            first = pg.locator(opt).first
+            await first.click(); await t.wait(300)
+            right = "ok" in (await first.get_attribute("class") or "")
+            after = await pg.evaluate(mx)
+            moved = {k: round(after[k] - before.get(k, 0), 2) for k in after if after[k] != before.get(k)}
+            want = -1 if right else 0.5
+            seen["right" if right else "miss"] += 1
+            check(f"arena trouble: a {'right answer takes a point off' if right else 'miss adds half a point'} (round {i + 1})",
+                  len(moved) == 1 and list(moved.values())[0] == want, str(moved))
+            if not await t.visible("#gym .gy-next"):
+                break
+            await t.tap("#gym .gy-next")
+        check("arena trouble: played both a right answer and a miss, or at least three rounds", sum(seen.values()) >= 3, str(seen))
+        await t.close_all()
+
     async def foundations():
         await open_more(t)
         await t.tap("#lrEntry")
@@ -549,7 +587,7 @@ async def tour(t, skip=()):
         check("home: still shows after the tour", len(await t.text('section[data-sec="home"]')) > 100)
 
     for name, fn in [("first run", first_run), ("tabs", tabs), ("home", home), ("bank", bank), ("card", card), ("personas", personas), ("find", find),
-                     ("studio", studio), ("boosts", boosts), ("practice", practice), ("mixed round", mixed), ("arena", arena),
+                     ("studio", studio), ("boosts", boosts), ("practice", practice), ("mixed round", mixed), ("arena", arena), ("arena trouble", arena_trouble),
                      ("foundations", foundations), ("hats map", hats), ("daily workout", daily), ("journey", journey), ("home again", back_home)]:
         await t.section(name, fn)
 
