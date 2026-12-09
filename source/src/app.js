@@ -299,7 +299,7 @@
       return n[e.id].lv >= 2
     }).length + " מתוך " + s.length + ' שולפים באנגלית</p><div class="fs-list">' + s.map(function(e) {
       var t = n[e.id];
-      return '<button class="fs-row" data-open="' + e.id + '">' + O(t) + '<span class="fs-t"><b>' + a(e.he) + '</b><small dir="ltr" lang="en">' + a(e.en.split("·")[0].trim()) + '</small></span><span class="fs-m">' + j(t) + "</span></button>"
+      return '<button class="fs-row" data-open="' + e.id + '">' + O(t) + '<span class="fs-t"><b><bdi dir="ltr" lang="en">' + a(e.en.split("·")[0].trim()) + '</bdi></b><small class="he2">' + a(e.he) + '</small></span><span class="fs-m">' + j(t) + "</span></button>"
     }).join("") + "</div>"
   }
 
@@ -561,7 +561,7 @@
   function ye(e) {
     var t = FAMS[e.f],
       n = STAGES[e.s];
-    return '<button class="rrow' + (isLearned(e.id) ? " learned" : "") + '" data-rid="' + e.id + '" style="border-inline-start-color:var(--' + t.c + '-br)" aria-label="' + a(e.he) + (isLearned(e.id) ? ", למדתי" : "") + '">' + stIcon(e) + '<span class="rr-main"><span class="rr-he">' + O(m()[e.id]) + a(e.he) + '</span><span class="rr-en"><span dir="ltr" lang="en">' + a(e.en.split("·")[0].trim()) + "</span>" + abTag(e) + '</span><span class="rr-meta"><span style="color:var(--' + t.c + ')">' + a(t.n) + "</span>" + (n ? '<span style="color:var(--' + n.c + ')">' + n.i + " " + n.n + "</span>" : "") + '</span></span><span class="rr-go" aria-hidden="true">‹</span></button>'
+    return '<button class="rrow' + (isLearned(e.id) ? " learned" : "") + '" data-rid="' + e.id + '" style="border-inline-start-color:var(--' + t.c + '-br)" aria-label="' + a(e.en.split("·")[0].trim()) + ", " + a(e.he) + (isLearned(e.id) ? ", למדתי" : "") + '">' + stIcon(e) + '<span class="rr-main"><span class="rr-he">' + O(m()[e.id]) + '<bdi dir="ltr" lang="en">' + a(e.en.split("·")[0].trim()) + "</bdi>" + abTag(e) + '</span><span class="rr-en">' + a(e.he) + '</span><span class="rr-meta"><span style="color:var(--' + t.c + ')">' + a(t.n) + "</span>" + (n ? '<span style="color:var(--' + n.c + ')">' + n.i + " " + n.n + "</span>" : "") + '</span></span><span class="rr-go" aria-hidden="true">‹</span></button>'
   }
 
   function ke() {
@@ -788,7 +788,7 @@
           });
           var r = .1 + .08 * t[e.id].lv;
           return '<svg class="cov-svg" viewBox="0 0 260 172" aria-hidden="true">' + n + '<circle cx="130" cy="86" r="40" class="st-glow" style="opacity:' + r.toFixed(2) + '"/></svg>'
-        }(t) + '<span class="cov-star" aria-hidden="true">' + t.ic + '</span></div><h2 class="hero-name">' + a(t.he) + "</h2>" + (t.anc ? '<p class="hero-anc">' + a(t.anc) + "</p>" : "") + '<p class="hero-en"><span class="nm" lang="en">' + a(h) + "</span>" + Z(h) + abTag(t) + "</p>" + (t.en.indexOf("·") > 0 ? '<p class="ralt" lang="en" dir="ltr">' + a(t.en.split("·").slice(1).join(", ").trim()) + "</p>" : "") + '<p><span class="hero-use" lang="en">You are ' + c + " <b>" + a(r) + "</b>" + Z("You are " + c + " " + r, "sm") + "</span></p>" + function(e) {
+        }(t) + '<span class="cov-star" aria-hidden="true">' + t.ic + '</span></div><h2 class="hero-name" dir="ltr" lang="en">' + a(h) + "</h2>" + (t.en.indexOf("·") > 0 ? '<p class="ralt" lang="en" dir="ltr">' + a(t.en.split("·").slice(1).join(", ").trim()) + "</p>" : "") + '<p class="hero-en hero-he"><span class="nm-he">' + a(t.he) + "</span>" + Z(h) + abTag(t) + "</p>" + (t.anc ? '<p class="hero-anc">' + a(t.anc) + "</p>" : "") + '<p><span class="hero-use" lang="en">You are ' + c + " <b>" + a(r) + "</b>" + Z("You are " + c + " " + r, "sm") + "</span></p>" + function(e) {
           for (var n = '<div class="mlv" aria-label="רמה: ' + T[e.st] + '"><div class="mlv-steps" aria-hidden="true">', s = 1; s <= 3; s++) n += '<span class="mlv-s' + (s <= e.lv ? " on" : "") + '"><i></i>' + MASTERY.LV[s].n + "</span>";
           return n + '</div><p class="mlv-next">' + a(MASTERY.next(t.id)) + "</p>" + (e.due ? '<p class="mlv-due">מחכה לחזרה היום</p>' : "") + "</div>"
         }(m()[t.id]);
@@ -1487,11 +1487,11 @@
           if ("n" !== b.t) {
             var e, n, s = b.r,
               i = FAMS[s.f],
-              r = '<p class="srs-q">' + stIcon(s) + "<b>" + a(s.he) + '</b> · <span class="ltr">' + a(s.en) + "</span>" + abTag(s) + "</p>";
-            if ("a" === b.t) e = '<span class="srs-type">מי עושה את זה?</span><p class="srs-q">' + a(s.does) + "</p>", n = '<p class="srs-a"><b>' + stIcon(s) + a(s.he) + '</b><span class="ltr">' + a(s.en) + "</span>" + Z(s.en.split("·")[0].trim()) + "</p>" + (s.anc ? '<p class="srs-anc">' + a(s.anc) + "</p>" : "");
+              r = '<p class="srs-q">' + stIcon(s) + '<b><bdi dir="ltr" lang="en">' + a(s.en) + "</bdi></b> · " + a(s.he) + abTag(s) + "</p>";
+            if ("a" === b.t) e = '<span class="srs-type">מי עושה את זה?</span><p class="srs-q">' + a(s.does) + "</p>", n = '<p class="srs-a"><b>' + stIcon(s) + '<bdi dir="ltr" lang="en">' + a(s.en) + "</bdi></b><span>" + a(s.he) + "</span>" + Z(s.en.split("·")[0].trim()) + "</p>" + (s.anc ? '<p class="srs-anc">' + a(s.anc) + "</p>" : "");
             else if ("b" === b.t) {
               var o = s.wh && s.wh[Te(s.wh.length, d() + s.id.length)] || [s.when, ""];
-              e = '<span class="srs-type">מי מתאים?</span><p class="srs-q">' + (o[1] ? '💭 "' + a(o[1]) + '"' : a(o[0])) + "</p>" + (o[1] ? '<p class="srs-sub">' + a(o[0]) + "</p>" : ""), n = '<p class="srs-a"><b>' + stIcon(s) + a(s.he) + '</b><span class="ltr">' + a(s.en) + "</span></p>" + (s.anc ? '<p class="srs-anc">' + a(s.anc) + "</p>" : "")
+              e = '<span class="srs-type">מי מתאים?</span><p class="srs-q">' + (o[1] ? '💭 "' + a(o[1]) + '"' : a(o[0])) + "</p>" + (o[1] ? '<p class="srs-sub">' + a(o[0]) + "</p>" : ""), n = '<p class="srs-a"><b>' + stIcon(s) + '<bdi dir="ltr" lang="en">' + a(s.en) + "</bdi></b><span>" + a(s.he) + "</span></p>" + (s.anc ? '<p class="srs-anc">' + a(s.anc) + "</p>" : "")
             } else e = '<span class="srs-type">הדקות</span>' + r + '<p class="srs-sub">מה חשוב לכתוב כשבוחרים בו, כדי שהפלט ישתנה?</p>', n = '<p style="font-size:15px;margin:4px 0"><b>הדקות:</b> ' + a(s.k) + "</p>";
             var c = s.cf ? s.cf.map(function(e) {
               var t = p(e[0]);
@@ -1506,7 +1506,7 @@
               m = (l.enw || []).map(function(e) {
                 return '<span dir="ltr">' + a(e[0]) + "</span> = " + a(e[1])
               }).join(", ");
-            t.innerHTML = '<div class="srs-card srs-n" style="border-top-color:var(--' + h.c + '-br)"><div class="srs-meta"><span>עוד פעם, אחרי כמה דקות</span><span>נשארו ' + (g.length + 1) + '</span></div><span class="srs-type">השם שלא עלה</span><p class="srs-q">' + a(l.does) + "</p>" + ("en" === u ? '<p class="srs-sub">בעברית: <b>' + a(l.he) + "</b></p>" : "he" === u ? '<p class="srs-sub">באנגלית: <b dir="ltr">' + a(l.en.split("·")[0].trim()) + "</b></p>" : "") + '<p class="srs-sub" style="font-weight:600">' + f + '</p><div class="srs-back"><p class="srs-a"><b>' + stIcon(l) + a(l.he) + '</b><span class="ltr">' + a(l.en.split("·")[0].trim()) + "</span>" + Z(l.en.split("·")[0].trim()) + "</p>" + (m ? '<p class="srs-anc">' + m + "</p>" : "") + '</div><button class="go srs-flip">הצגת השם</button><div class="srs-grade"><button data-g="0" class="g0">לא עלה</button><button data-g="2" class="g2">עלה לי</button></div></div>'
+            t.innerHTML = '<div class="srs-card srs-n" style="border-top-color:var(--' + h.c + '-br)"><div class="srs-meta"><span>עוד פעם, אחרי כמה דקות</span><span>נשארו ' + (g.length + 1) + '</span></div><span class="srs-type">השם שלא עלה</span><p class="srs-q">' + a(l.does) + "</p>" + ("en" === u ? '<p class="srs-sub">בעברית: <b>' + a(l.he) + "</b></p>" : "he" === u ? '<p class="srs-sub">באנגלית: <b dir="ltr">' + a(l.en.split("·")[0].trim()) + "</b></p>" : "") + '<p class="srs-sub" style="font-weight:600">' + f + '</p><div class="srs-back"><p class="srs-a"><b>' + stIcon(l) + '<bdi dir="ltr" lang="en">' + a(l.en.split("·")[0].trim()) + "</bdi></b><span>" + a(l.he) + "</span>" + Z(l.en.split("·")[0].trim()) + "</p>" + (m ? '<p class="srs-anc">' + m + "</p>" : "") + '</div><button class="go srs-flip">הצגת השם</button><div class="srs-grade"><button data-g="0" class="g0">לא עלה</button><button data-g="2" class="g2">עלה לי</button></div></div>'
           }
         else {
           var v = x();

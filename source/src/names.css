@@ -1,0 +1,23 @@
+/* English first (phase 2): the English name is the title, the Hebrew name comes under it. */
+.hero-he .nm-he {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text)
+}
+.hero-he {
+  margin: 2px 0 4px
+}
+.cov .hero-anc {
+  margin-top: 6px
+}
+.fs-t small.he2 {
+  font-family: var(--f-ui);
+  font-size: 13px;
+  text-align: start
+}
+.rr-he bdi,
+.fs-t b bdi,
+.srs-a b bdi,
+.srs-q b bdi {
+  unicode-bidi: isolate
+}

@@ -237,6 +237,9 @@ async def tour(t, skip=()):
         await t.tap('nav.ap-tabs button[data-tab="bank"]')
         rows = await pg.locator("#list .rrow").count()
         check("bank: lists roles", rows > 0, f"{rows} rows")
+        first = await pg.evaluate("""() => { const r = document.querySelector('#list .rrow'), role = ROLES.find(x => x.id === r.dataset.rid);
+          return [r.querySelector('.rr-he bdi[lang=en]')?.textContent, role.en.split('·')[0].trim(), r.querySelector('.rr-en')?.textContent, role.he]; }""")
+        check("bank: the English name comes first, the Hebrew name under it", first[0] == first[1] and first[2] == first[3], str(first))
         await pg.fill("#q", "CTA"); await t.wait(400)
         found = await pg.locator("#list .rrow").count()
         check("bank: search for a term finds roles", 0 < found < rows, f"{found} rows")
@@ -260,6 +263,8 @@ async def tour(t, skip=()):
         check("card: opens from the bank", await t.visible("#rview"))
         if await t.visible("[data-coach]"):
             await t.tap("[data-coach]")
+        hero = await pg.evaluate("() => { const h = document.querySelector('#rview .hero-name'); return [h.getAttribute('lang'), h.textContent, document.querySelector('#rview .hero-he .nm-he')?.textContent]; }")
+        check("card: the title is the English name, then the Hebrew name", hero[0] == "en" and bool(hero[1]) and bool(hero[2]), str(hero))
         steps = await pg.locator("#rview .mlv-steps .mlv-s").count()
         nxt = await t.text("#rview .mlv-next")
         check("card: shows the three level steps and the next step", steps == 3 and len(nxt) > 20, f"{steps} steps, next: {nxt[:60]}")
