@@ -3,12 +3,13 @@
 the move from the shared "promptlang:" prefix to "ra:", the second copy in IndexedDB, restores from it, the warning when
 saving fails, backup files, transfer codes, and working offline.
 
-Run from the repository root:  CHROME_PATH=/usr/bin/google-chrome python3 tests/test_storage.py
+Run from the repository root:  python3 source/tests/test_storage.py [site folder]   (default: the repository root)
+Set CHROME_PATH to use an installed Chrome, for example CHROME_PATH=/usr/bin/google-chrome
 Needs: pip install playwright (and a Chrome or Chromium)."""
 import asyncio, base64, json, os, socket, subprocess, sys, tempfile, time
 from playwright.async_api import async_playwright
 
-ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), ".."))
+ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", ".."))
 FAILS, PASSES = [], [0]
 
 

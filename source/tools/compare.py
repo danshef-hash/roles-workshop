@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Compare how two builds of Role Atlas behave, for changes that should not change behaviour (splitting files,
+formatting, renaming, moving data around).
+
+    python3 source/tools/compare.py OLD_SITE NEW_SITE
+
+OLD_SITE and NEW_SITE are folders with index.html, for example a copy of the published site from before the change
+and source/dist. Both are played through the same tour as source/tests/test_smoke.py, in a fresh phone-sized browser,
+with Math.random seeded and the clock fixed, so the same build gives the same page every time. After every step the
+page and the saved progress are recorded, and at the end the app's data (ROLES, TEAMS and the rest) as loaded in the
+browser. Every step must match. On a difference it prints the first step that differs and the text around it.
+Exits with code 1 if anything differs. Set CHROME_PATH to use an installed Chrome."""
+import asyncio, datetime, hashlib, json, os, socket, subprocess, sys, time, zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "tests"))
+sys.argv = [sys.argv[0]] + [a for a in sys.argv[1:]]
+import test_smoke as T   # noqa: E402  (the tour and its helpers)
+from playwright.async_api import async_playwright   # noqa: E402
+
+# Arena modes that run on a real-time clock (a 60-second round): what they save depends on timing, so they are left out.
+TIMED = ("blitz",)
+SEED = """(() => { let s = 20261209; Math.random = function () { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x80000000; }; })();"""
+WHEN = datetime.datetime(2026, 12, 9, 9, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=2)))
+SNAP = """() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); }
+  return [document.body.innerHTML, JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]))]; }"""
+DATA = """() => JSON.stringify(['FAMS', 'ROLES', 'RTASK', 'STAGES', 'STAGE_ORDER', 'ROLEMETA', 'EDITZOOM', 'COMPARE', 'SENTSTEPS', 'TIER', 'OUTS',
+  'OUT_ORDER', 'LEVELS', 'TIERNAME', 'FOCUS', 'ALT', 'ABBR', 'ROLEX_RAW', 'EMPH', 'TEAMS', 'LESSONS', 'DOMAINS', 'PROC_RAW', 'WW', 'DL', '__LEARN']
+  .map(k => [k, window[k] === undefined ? null : window[k]]))"""
+
+
+class Recorder(T.Tour):
+    def __init__(self, pg):
+        super().__init__(pg)
+        self.snaps, self.last = [], "start"
+
+    async def tap(self, sel, timeout=4000):
+        self.last = "tap " + sel
+        await super().tap(sel, timeout)
+
+    async def wait(self, ms=220):
+        await super().wait(ms)
+        html, ls = await self.pg.evaluate(SNAP)
+        self.snaps.append((self.last, hashlib.sha1((html + ls).encode()).hexdigest(), zlib.compress(html.encode()), ls))
+
+
+async def run(b, site):
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+    srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=site,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    results = []
+    T.check = lambda name, ok, info="": results.append((name, bool(ok)))   # record the tour's checks quietly
+    try:
+        ctx = await b.new_context(viewport={"width": T.W, "height": T.H}, has_touch=True)
+        await ctx.add_init_script(SEED)
+        pg = await ctx.new_page()
+        await pg.clock.set_fixed_time(WHEN)
+        t = Recorder(pg)
+        await pg.goto(f"http://localhost:{port}/index.html")
+        await pg.wait_for_timeout(1500)
+        data0 = await pg.evaluate(DATA)
+        await T.tour(t, skip=TIMED)
+        await t.wait(600)
+        await ctx.close()
+        return t.snaps, data0, results, t.errors
+    finally:
+        srv.terminate()
+
+
+def around(a, b):
+    i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b)))
+    return a[max(0, i - 120): i + 160], b[max(0, i - 120): i + 160]
+
+
+async def main():
+    if len(sys.argv) < 3 or not all(os.path.isfile(os.path.join(d, "index.html")) for d in sys.argv[1:3]):
+        sys.exit(__doc__)
+    old, new = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=os.environ.get("CHROME_PATH"), args=["--no-sandbox"])
+        A = await run(b, old)
+        B = await run(b, new)
+        await b.close()
+    (sa, da, ra, ea), (sb, db, rb, eb) = A, B
+    same = True
+    print(f"steps: {len(sa)} and {len(sb)}")
+    if da != db:
+        same = False
+        x, y = around(da, db)
+        print("DIFFERENT data as loaded in the browser\n  old: " + x + "\n  new: " + y)
+    else:
+        print(f"data as loaded in the browser: identical ({len(da)} characters of JSON)")
+    for i, (x, y) in enumerate(zip(sa, sb)):
+        if x[1] != y[1]:
+            same = False
+            print(f"DIFFERENT page at step {i + 1} (after: {x[0]} / {y[0]})")
+            if x[3] != y[3]:
+                print("  saved progress differs:\n  old: " + x[3][:400] + "\n  new: " + y[3][:400])
+            else:
+                h1, h2 = around(zlib.decompress(x[2]).decode(), zlib.decompress(y[2]).decode())
+                print("  old: " + h1 + "\n  new: " + h2)
+            break
+    else:
+        if len(sa) != len(sb):
+            same = False
+            print("DIFFERENT number of steps")
+        else:
+            print(f"every step: identical page and identical saved progress ({len(sa)} steps)")
+    if ra != rb:
+        same = False
+        print("DIFFERENT results of the tour's checks:", [r for r in ra if r not in rb][:5], [r for r in rb if r not in ra][:5])
+    else:
+        print(f"the tour's {len(ra)} checks: same results ({sum(1 for _, ok in ra if ok)} passed in both)")
+    if ea or eb:
+        print("page errors:", ea[:3], eb[:3])
+    print("SAME BEHAVIOUR" if same else "BEHAVIOUR DIFFERS")
+    sys.exit(0 if same else 1)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

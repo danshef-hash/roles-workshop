@@ -1,0 +1,529 @@
+#!/usr/bin/env python3
+"""Smoke checks for Role Atlas in a phone-sized browser (390 x 844, touch): every tab, the role card, every practice
+mode, the English arena, the foundations, the hats map, the journey, the studio and find. Along the way: no page
+errors, no console errors, no sideways scrolling.
+
+Two checks guard saved progress:
+- the storage contract: after the tour, every "ra:" key is one this file knows (KNOWN_KEYS), and every value is
+  JSON, or plain text for a key the storage guard stores as text. A new key is a decision: add it here and to the
+  README, and make sure it is JSON (the guard treats a value that is not JSON as damaged and restores it).
+- old progress: every file in source/tests/fixtures is progress saved by an earlier version. It is loaded into a
+  fresh browser, the app is used a little, and nothing that was saved may be lost.
+
+It also reports touch targets smaller than 44 and 48 pixels (a report only, for phase 4: it never fails).
+
+Run from the repository root (needs: pip install playwright, and a Chrome or Chromium):
+    python3 source/tests/test_smoke.py [site folder]       default: the repository root; CI uses source/dist
+    python3 source/tests/test_smoke.py [site folder] --make-fixture source/tests/fixtures/progress-YYYY-MM-DD.json
+        plays the tour on a fixed past date and saves the progress it leaves, as a fixture for later versions.
+Set CHROME_PATH to use an installed Chrome."""
+import asyncio, datetime, glob, json, os, socket, subprocess, sys, time
+from playwright.async_api import async_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+SITE = os.path.abspath(ARGS[0]) if ARGS and os.path.isdir(ARGS[0]) else REPO
+MAKE = sys.argv[sys.argv.index("--make-fixture") + 1] if "--make-fixture" in sys.argv else None
+W, H = 390, 844
+FAILS, PASSES = [], [0]
+
+# Every key the app keeps under "ra:". Values are JSON unless the key is in TEXT_KEYS (the guard's RAW list).
+KNOWN_KEYS = {
+    "learned", "srs", "srsNew", "focus", "days", "termsKnown", "mx", "lib", "gym", "journey", "learn", "lessons",
+    "last", "tab", "pmode", "fmode", "theme", "welcomed", "storyhint", "swiped", "gx", "srole", "steam", "smode",
+    "slang", "cloud", "__t", "__ts", "__mig",
+}
+TEXT_KEYS = {"last", "__t"}   # __t (the write time) is written by the guard as a plain number
+
+
+def check(name, ok, info=""):
+    if ok:
+        PASSES[0] += 1
+        print("ok   ", name, info if info else "")
+    else:
+        FAILS.append(name)
+        print("FAIL ", name, info)
+
+
+# Picks the next button to tap inside a screen: a main action (.go) first, then an answer or choice it has not tried
+# in this exact state, toggles last. Never close, back, sound, copy, links, backup or "open in Claude".
+PICK = r"""([rootSel, tried]) => {
+  const root = document.querySelector(rootSel); if (!root) return null;
+  const NO = '.gx-x,.lr-x,.lr-back,.gy-x,.gy-back,.jr-x,.rv-x,.say,[data-say],[data-gclaude],[data-dgopen],[data-cp],[data-save],[data-bk],[data-full],[data-coach],a';
+  const seen = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const sig = b => b.className + '|' + [...b.attributes].filter(a => a.name.startsWith('data-') && a.name !== 'data-pick').map(a => a.name + '=' + a.value).join(',') + '|' + b.textContent.trim().slice(0, 24);
+  const c = [...root.querySelectorAll('button')].filter(b => seen(b) && !b.disabled && b.getAttribute('aria-disabled') !== 'true' && !b.matches(NO) && !b.closest('[hidden]') && tried.indexOf(sig(b)) < 0);
+  const toggle = b => b.hasAttribute('aria-pressed');
+  const pick = c.find(b => b.matches('.go') && !toggle(b)) || c.find(b => !toggle(b)) || c[0];
+  document.querySelectorAll('[data-pick]').forEach(e => e.removeAttribute('data-pick'));
+  if (!pick) return null;
+  pick.setAttribute('data-pick', '1');
+  return sig(pick);
+}"""
+STATE = r"""(sel) => { const r = document.querySelector(sel); if (!r) return 'gone'; const h = r.innerHTML; let x = 0;
+  for (let i = 0; i < h.length; i += 7) x = (x * 31 + h.charCodeAt(i)) | 0; return h.length + ':' + x; }"""
+SMALL = r"""() => { const out = [];
+  document.querySelectorAll('button,[role=button],a,input,select').forEach(e => {
+    const r = e.getBoundingClientRect(); if (!r.width || !r.height || e.closest('[hidden]')) return;
+    const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none') return;
+    const m = Math.min(r.width, r.height);
+    if (m < 48) out.push([Math.round(m), (e.id ? '#' + e.id : '') + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(' ').filter(Boolean).slice(0, 2).join('.') + ' ' + (e.getAttribute('aria-label') || e.textContent.trim()).slice(0, 18)]);
+  }); return out; }"""
+LS_ALL = "() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; }"
+
+
+class Tour:
+    def __init__(self, pg):
+        self.pg, self.errors, self.console, self.small = pg, [], [], {}
+        pg.on("pageerror", lambda e: self.errors.append(str(e)))
+        pg.on("console", self.on_console)
+        self.missing = []   # files the page asked for and did not get
+        pg.context.on("response", lambda r: self.missing.append(f"{r.status} {r.url}") if r.status >= 400 and not r.url.endswith("/favicon.ico") else None)
+
+    def on_console(self, m):
+        url = str((m.location or {}).get("url", ""))
+        # the browser asks for /favicon.ico on its own for the manifest page used to seed progress: not the app's error
+        if m.type == "error" and not url.endswith("/favicon.ico"):
+            self.console.append(m.text + (" " + url if url else ""))
+
+    async def wait(self, ms=220):
+        await self.pg.wait_for_timeout(ms)
+
+    async def tap(self, sel, timeout=4000):
+        await self.pg.locator(sel).first.click(timeout=timeout)
+        await self.wait()
+
+    async def visible(self, sel):
+        return await self.pg.evaluate("s => { const e = document.querySelector(s); return !!e && !e.hidden && !e.closest('[hidden]'); }", sel)
+
+    async def text(self, sel):
+        return await self.pg.evaluate("s => { const e = document.querySelector(s); return e ? e.innerText.trim() : ''; }", sel)
+
+    async def open_layers(self):
+        return await self.pg.evaluate("() => ['#sheet', '#rview', '#gx', '#gym', '#lrn', '#jrn'].filter(s => { const e = document.querySelector(s); return e && !e.hidden; })")
+
+    CLOSE = [("#rview", "#rview .rv-x"), ("#gx", "#gx .gx-x"), ("#gym", "#gym .gy-x"), ("#lrn", "#lrn .lr-x"),
+             ("#jrn", "#jrn .jr-x"), ("#sheet", "#sheetBg")]
+
+    async def close_all(self, keep=()):
+        """close whatever is open (except the layers in keep): Escape first, then each layer's own close button"""
+        for _ in range(4):
+            if not [l for l in await self.open_layers() if l not in keep]:
+                return
+            if not keep:
+                await self.pg.keyboard.press("Escape")
+                await self.wait(350)
+            for layer, btn in self.CLOSE:
+                if layer in keep or layer not in await self.open_layers():
+                    continue
+                if layer == "#rview" and await self.visible("[data-coach]"):
+                    await self.pg.locator("[data-coach]").first.click(timeout=1500)
+                if await self.visible(btn):
+                    try:
+                        await self.pg.locator(btn).first.click(timeout=1500)
+                        await self.wait(300)
+                    except Exception:
+                        pass
+
+    async def section(self, name, fn):
+        """run one part of the tour; if it breaks, report it, put the app back on its feet and go on"""
+        try:
+            await fn()
+        except Exception as e:
+            msg = str(e).split("\n")
+            where = next((l.strip() for l in msg if "waiting for locator" in l), "")
+            check(f"{name}: runs to the end", False, (msg[0] + " " + where)[:240])
+            await self.close_all()
+            if await self.open_layers():
+                await self.pg.reload(); await self.wait(1500)
+
+    async def note_small(self):
+        for size, what in await self.pg.evaluate(SMALL):
+            self.small[what] = min(size, self.small.get(what, 99))
+
+    async def no_sideways(self, where):
+        sw = await self.pg.evaluate("() => document.documentElement.scrollWidth")
+        check(f"{where}: no sideways scrolling", sw <= W + 1, f"page is {sw}px wide")
+
+    async def play(self, root, steps, where, min_states=3):
+        """tap through a screen the way a person would; counts the different states it reached"""
+        tried, states, first_err = {}, set(), len(self.errors)
+        keep = tuple(await self.open_layers())   # the screen being played; anything a tap opens on top of it is closed again
+        for _ in range(steps):
+            st = await self.pg.evaluate(STATE, root)
+            if st == "gone":
+                break
+            states.add(st)
+            sig = await self.pg.evaluate(PICK, [root, tried.get(st, [])])
+            if sig is None:
+                break
+            tried.setdefault(st, []).append(sig)
+            try:
+                await self.pg.click("[data-pick]", timeout=2500)
+            except Exception:
+                pass
+            await self.wait(160)
+            await self.note_small()
+            if [l for l in await self.open_layers() if l not in keep]:
+                await self.close_all(keep)
+        states.add(await self.pg.evaluate(STATE, root))
+        check(f"{where}: reacts to taps", len(states) >= min_states, f"{len(states)} different screens")
+        check(f"{where}: no page errors", len(self.errors) == first_err, " | ".join(self.errors[first_err:])[:300])
+        return len(states)
+
+
+async def serve():
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+    srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=SITE,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    return srv, f"http://localhost:{port}"
+
+
+async def new_page(b, base, seed=None, clock=None):
+    ctx = await b.new_context(viewport={"width": W, "height": H}, has_touch=True, is_mobile=False)
+    pg = await ctx.new_page()
+    t = Tour(pg)
+    if clock is not None:
+        await pg.clock.set_fixed_time(clock)
+    if seed:   # the manifest is on the same address and runs no scripts: a place to seed saved progress
+        await pg.goto(base + "/manifest.webmanifest")
+        await pg.evaluate("s => { for (const k in s) localStorage.setItem(k, s[k]); }", seed)
+    await pg.goto(base + "/index.html")
+    await t.wait(1500)
+    return ctx, pg, t
+
+
+async def tour(t, skip=()):
+    """the whole tour; skip names arena modes to leave out (source/tools/compare.py skips the ones run by a clock)"""
+    pg = t.pg
+
+    async def first_run():
+        check("first run: the welcome card shows", await pg.locator("[data-welcome]").count() > 0)
+        if await pg.locator("[data-welcome]").count():
+            await t.tap("[data-welcome]")
+        await t.note_small()
+
+    async def tabs():
+        for tab in ["home", "bank", "find", "studio", "prac"]:
+            await t.tap(f'nav.ap-tabs button[data-tab="{tab}"]')
+            txt = await t.text(f'section[data-sec="{tab}"]')
+            check(f"tab {tab}: opens with content", await t.visible(f'section[data-sec="{tab}"]') and len(txt) > 100, f"{len(txt)} characters")
+            await t.no_sideways(f"tab {tab}")
+            await t.note_small()
+
+    async def home():
+        await t.tap('nav.ap-tabs button[data-tab="home"]')
+        await t.tap("[data-skyfam]")
+        check("home: a family in the sky opens its list", await t.visible("#sheet") and await pg.locator("#sheet [data-open]").count() > 0)
+        await t.tap("#sheet [data-open]")
+        check("home: a role in that list opens its card", await t.visible("#rview"))
+        await t.close_all()
+        await t.tap("[data-lesson]")
+        check("home: a principle opens", bool(await t.open_layers()))
+        await t.close_all()
+        check("home: everything closes again", not await t.open_layers(), ", ".join(await t.open_layers()))
+
+    async def bank():
+        await t.tap('nav.ap-tabs button[data-tab="bank"]')
+        rows = await pg.locator("#list .rrow").count()
+        check("bank: lists roles", rows > 0, f"{rows} rows")
+        await pg.fill("#q", "CTA"); await t.wait(400)
+        found = await pg.locator("#list .rrow").count()
+        check("bank: search for a term finds roles", 0 < found < rows, f"{found} rows")
+        await pg.fill("#q", ""); await t.wait(400)
+        await t.tap('#famChips [data-ff="write"]')
+        fam = await pg.locator("#list .rrow").count()
+        check("bank: a family filter changes the list", fam > 0 and fam != rows, f"{fam} rows")
+        await t.tap('#famChips [data-ff="all"]')
+        check("bank: 'all' brings the whole list back", await pg.locator("#list .rrow").count() == rows)
+        await t.tap("[data-focus-open]:visible")
+        check("bank: the focus picker opens", await t.visible("#sheet") and await pg.locator('#sheet [data-fl="2"]').count() > 0)
+        await t.tap('#sheet [data-fl="2"]')
+        await t.tap("#sheet [data-close]")
+        wider = await pg.locator("#list .rrow").count()
+        saved = json.loads(await pg.evaluate("() => localStorage.getItem('ra:focus') || 'null'") or "null")
+        check("bank: a wider focus lists more roles and is saved", wider > rows and bool(saved) and saved.get("l") == 2, f"{rows} -> {wider} rows, saved {saved}")
+
+    async def card():
+        await t.tap('nav.ap-tabs button[data-tab="bank"]')
+        await t.tap("#list .rrow")
+        check("card: opens from the bank", await t.visible("#rview"))
+        if await t.visible("[data-coach]"):
+            await t.tap("[data-coach]")
+        segs = await pg.locator("#rview .rv-seg > *").count()
+        who0, seen = await t.text("#rview .rv-who"), set()
+        for _ in range(segs - 1):
+            seen.add(await t.text("#rview .rv-card"))
+            await t.tap("#rview .rv-next")
+            await t.note_small()
+        seen.add(await t.text("#rview .rv-card"))
+        check("card: every screen of the card is different", segs >= 5 and len(seen) == segs, f"{len(seen)} of {segs} screens")
+        check("card: still the same role on its last screen", await t.text("#rview .rv-who") == who0)
+        await t.no_sideways("card")
+        last = await t.text("#rview .rv-card")
+        await t.tap("#rview .rv-prev")
+        check("card: back goes to the screen before", await t.text("#rview .rv-card") != last and await t.text("#rview .rv-who") == who0)
+        await t.tap("#rview .rv-next")
+        await t.tap("#rview .rv-next")
+        check("card: after the last screen, next opens the next role", await t.text("#rview .rv-who") != who0, await t.text("#rview .rv-n"))
+        await t.tap("#rview .rv-x")
+        check("card: closes", not await t.visible("#rview"))
+
+    async def find():
+        await t.tap('nav.ap-tabs button[data-tab="find"]')
+        await t.tap('.fd-sw button[data-fm="wiz"]')
+        await t.tap("#roleWiz [data-s]")
+        await t.tap("#roleWiz [data-f]")
+        pick = "#roleWiz [data-open], #roleWiz .rrow, #roleWiz [data-r]"
+        hits = await pg.locator(pick).count()
+        check("find: two taps give roles", hits > 0, f"{hits} roles")
+        if hits:
+            await t.tap(pick)
+            check("find: a role from the answer opens its card", await t.visible("#rview"))
+            await t.close_all()
+        await t.tap('.fd-sw button[data-fm="map"]')
+        await t.tap("#roleMap [data-st]")
+        await t.tap("#roleMap [data-r]")
+        check("find: a role on the map opens", await t.visible("#roleSheet") or await t.visible("#rview"))
+        await t.close_all()
+        await t.no_sideways("find")
+
+    async def studio():
+        await t.tap('nav.ap-tabs button[data-tab="studio"]')
+        p0 = await pg.locator("#studio [data-cp]").first.get_attribute("data-cp")
+        check("studio: builds a prompt", bool(p0) and len(p0) > 40)
+        await t.tap('#studio [data-sm="team"]')
+        p1 = await pg.locator("#studio [data-cp]").first.get_attribute("data-cp") if await pg.locator("#studio [data-cp]").count() else ""
+        check("studio: a team gives a different prompt", bool(p1) and p1 != p0)
+        await t.tap('#studio [data-sm="one"]')
+        await t.tap("#studio [data-save]")
+        lib = await pg.evaluate("() => localStorage.getItem('ra:lib')")
+        check("studio: a prompt saved to the library is kept", bool(lib) and len(lib) > 10)
+        await t.close_all()
+        await t.no_sideways("studio")
+
+    async def practice():
+        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        await t.tap('.pm-sw button[data-pm="srs"]')
+        await t.play("#srs", 14, "daily review")
+        for pm, root in [("terms", "#terms"), ("who", "#who"), ("game", "#placeGame")]:
+            await t.tap(f'.pm-sw button[data-pm="{pm}"]')
+            check(f"practice {pm}: opens", await t.visible(root) and len(await t.text(root)) > 10)
+            await t.play(root, 8, f"practice {pm}")
+        await t.tap('.pm-sw button[data-pm="srs"]')
+
+    async def boosts():
+        for boost in ["tip", "pairs", "split"]:
+            await t.close_all()
+            await t.tap('nav.ap-tabs button[data-tab="prac"]')
+            await t.tap('.pm-sw button[data-pm="srs"]')
+            check(f"boost {boost}: offered", await pg.locator(f'[data-boost="{boost}"]').count() > 0)
+            await t.tap(f'[data-boost="{boost}"]')
+            layers = await t.open_layers()
+            root = layers[0] if layers else "#srs"
+            await t.play(root, 10, f"boost {boost}", min_states=2)
+            await t.close_all()
+
+    async def mixed():
+        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        await t.tap("#gxEntry")
+        check("mixed round: opens", await t.visible("#gx"))
+        await t.play("#gx", 30, "mixed round")
+        await t.no_sideways("mixed round")
+        await t.close_all()
+        check("mixed round: closes", not await t.visible("#gx"))
+        await t.tap("#bxEntry")
+        check("role battle: opens", await t.visible("#gx"))
+        await t.play("#gx", 8, "role battle", min_states=2)
+        await t.close_all()
+
+    async def arena():
+        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        await t.tap("#gyEntry")
+        check("arena: opens", await t.visible("#gym"))
+        modes = await pg.evaluate("() => [...document.querySelectorAll('#gym [data-gym]')].filter(b => !b.classList.contains('dis') && b.getAttribute('aria-disabled') !== 'true').map(b => b.dataset.gym)")
+        check("arena: offers its modes", len(modes) >= 8, ", ".join(modes))
+        for mode in [m for m in modes if m not in skip]:
+            async def one():
+                if not await t.visible(f'#gym [data-gym="{mode}"]'):
+                    await t.close_all()
+                    await t.tap('nav.ap-tabs button[data-tab="prac"]')
+                    await t.tap("#gyEntry")
+                await t.tap(f'#gym [data-gym="{mode}"]')
+                await t.play("#gym", 10, f"arena {mode}", min_states=2)
+                await t.no_sideways(f"arena {mode}")
+                if await t.visible("#gym .gy-back"):
+                    await t.tap("#gym .gy-back")
+            await t.section(f"arena {mode}", one)
+        await t.close_all()
+        check("arena: closes", not await t.visible("#gym"))
+
+    async def foundations():
+        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        await t.tap("#lrEntry")
+        check("foundations: opens", await t.visible("#lrn"))
+        lessons = await pg.locator("#lrn [data-ls]").count()
+        check("foundations: lists its lessons", lessons > 0, f"{lessons} lessons")
+        for i in range(lessons):
+            if not await t.visible(f'#lrn [data-ls="{i}"]'):
+                await t.tap("#lrn .lr-back")
+            await t.tap(f'#lrn [data-ls="{i}"]')
+            await t.play("#lrn", 6, f"foundations lesson {i + 1}", min_states=2)
+            await t.no_sideways(f"foundations lesson {i + 1}")
+            if await t.visible("#lrn .lr-back"):
+                await t.tap("#lrn .lr-back")
+        await t.close_all()
+
+    async def hats():
+        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        await t.tap("#htEntry")
+        n = await pg.locator("#lrn [data-h]").count()
+        check("hats map: lists its areas", n > 0, f"{n} areas")
+        for i in range(n):
+            if not await t.visible("#lrn [data-h]"):
+                await t.tap("#lrn .lr-back")
+            await t.tap(f"#lrn [data-h] >> nth={i}")
+            levels = await pg.locator("#lrn [data-v]").count()
+            texts = set()
+            for v in range(levels):
+                await t.tap(f'#lrn [data-v="{v}"]')
+                texts.add(await t.text("#lrn .lr-body"))
+            check(f"hats map: area {i + 1} shows a different page for each of its {levels} levels", levels >= 2 and len(texts) == levels)
+            await t.no_sideways(f"hats map area {i + 1}")
+            await t.tap("#lrn .lr-back")
+        await t.close_all()
+
+    async def journey():
+        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        await t.tap("#jrEntry")
+        check("journey: opens", await t.visible("#jrn"))
+        check("journey: offers doors", await pg.locator("#jrn [data-door]").count() > 0)
+        await t.play("#jrn", 45, "journey station", min_states=6)
+        await t.no_sideways("journey")
+        await t.close_all()
+        check("journey: closes", not await t.visible("#jrn"))
+
+    async def back_home():
+        await t.tap('nav.ap-tabs button[data-tab="home"]')
+        check("home: still shows after the tour", len(await t.text('section[data-sec="home"]')) > 100)
+
+    for name, fn in [("first run", first_run), ("tabs", tabs), ("home", home), ("bank", bank), ("card", card), ("find", find),
+                     ("studio", studio), ("boosts", boosts), ("practice", practice), ("mixed round", mixed), ("arena", arena),
+                     ("foundations", foundations), ("hats map", hats), ("journey", journey), ("home again", back_home)]:
+        await t.section(name, fn)
+
+
+def keeps(old, new, path=""):
+    """everything saved before is still there: object keys stay, lists do not get shorter (values may change)"""
+    if isinstance(old, dict):
+        if not isinstance(new, dict):
+            return [path or "(top)"]
+        out = []
+        for k in old:
+            out += [path + "/" + k] if k not in new else keeps(old[k], new[k], path + "/" + k)
+        return out
+    if isinstance(old, list):
+        return [path] if not isinstance(new, list) or len(new) < len(old) else []
+    return []
+
+
+async def main():
+    srv, base = await serve()
+    try:
+        async with async_playwright() as p:
+            b = await p.chromium.launch(executable_path=os.environ.get("CHROME_PATH"), args=["--no-sandbox"])
+
+            if MAKE:   # play the tour on a fixed past date and keep what it saved
+                when = datetime.datetime(2026, 12, 1, 9, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=2)))
+                ctx, pg, t = await new_page(b, base, clock=when)
+                await tour(t)
+                await t.wait(800)
+                ls = {k: v for k, v in (await pg.evaluate(LS_ALL)).items() if k.startswith("ra:")}
+                os.makedirs(os.path.dirname(os.path.abspath(MAKE)), exist_ok=True)
+                with open(MAKE, "w", encoding="utf8") as f:
+                    json.dump({"made": when.isoformat(), "site_version": open(os.path.join(SITE, "sw.js"), encoding="utf8").read().split('"')[1],
+                               "keys": dict(sorted(ls.items()))}, f, ensure_ascii=False, indent=1)
+                print("fixture written:", MAKE, len(ls), "keys")
+                await ctx.close(); await b.close()
+                return
+
+            # --- 1. the full tour
+            ctx, pg, t = await new_page(b, base)
+            await tour(t)
+            await t.wait(600)
+            TOUR_SMALL.update(t.small)
+            check("tour: no page errors", not t.errors, " | ".join(t.errors)[:400])
+            check("tour: no console errors", not t.console, " | ".join(t.console)[:400])
+            check("tour: every file the page asks for exists", not t.missing, " | ".join(t.missing)[:300])
+
+            # --- 2. the storage contract
+            ls = await pg.evaluate(LS_ALL)
+            mine = {k[3:]: v for k, v in ls.items() if k.startswith("ra:")}
+            unknown = sorted(set(mine) - KNOWN_KEYS)
+            check("storage: every ra: key is a known one", not unknown, "new keys: " + ", ".join(unknown))
+            bad = []
+            for k, v in mine.items():
+                if k in TEXT_KEYS:
+                    continue
+                try:
+                    json.loads(v)
+                except Exception:
+                    bad.append(k)
+            check("storage: every value is JSON (or a key kept as text)", not bad, ", ".join(bad))
+            others = sorted(k for k in ls if not k.startswith("ra:") and not k.startswith("dg:"))
+            check("storage: the tour writes nothing outside ra: (and DataGuard's dg:)", not others, ", ".join(others))
+            await ctx.close()
+
+            # --- 3. progress saved by earlier versions
+            fixtures = sorted(glob.glob(os.path.join(HERE, "fixtures", "progress-*.json")))
+            check("old progress: there is at least one fixture", len(fixtures) > 0)
+            for fx in fixtures:
+                name = os.path.basename(fx)
+                with open(fx, encoding="utf8") as f:
+                    seed = json.load(f)["keys"]
+                ctx, pg, t = await new_page(b, base, seed=seed)
+                check(f"{name}: the welcome card does not show again", await pg.locator("[data-welcome]").count() == 0)
+                learned = json.loads(seed.get("ra:learned", "{}"))
+                if learned:
+                    rid = sorted(learned)[0]
+                    check(f"{name}: a learned role still counts as learned", await pg.evaluate("id => isLearned(id)", rid), rid)
+                for tab in ["home", "bank", "prac"]:
+                    await t.tap(f'nav.ap-tabs button[data-tab="{tab}"]')
+                await t.tap('.pm-sw button[data-pm="srs"]')
+                await t.wait(600)
+                now = await pg.evaluate(LS_ALL)
+                lost = [k for k in seed if k not in now]
+                check(f"{name}: every saved key is still there", not lost, ", ".join(lost))
+                partly = []
+                for k, v in seed.items():
+                    if k in now and k[3:] not in TEXT_KEYS:
+                        try:
+                            gone = keeps(json.loads(v), json.loads(now[k]))
+                        except Exception:
+                            gone = ["(not JSON)"]
+                        partly += [k + p for p in gone]
+                check(f"{name}: nothing inside the saved values was lost", not partly, ", ".join(partly)[:300])
+                check(f"{name}: no page errors", not t.errors, " | ".join(t.errors)[:300])
+                await ctx.close()
+
+            await b.close()
+
+            # --- 4. report: small touch targets seen in the tour (never fails)
+            tiny = sorted(((s, w) for w, s in TOUR_SMALL.items()), key=lambda x: x[0])
+            u44 = [x for x in tiny if x[0] < 44]
+            print(f"\nreport  touch targets seen in the tour: {len(u44)} under 44px, {len(tiny)} under 48px (phase 4 aims for 48)")
+            for s, w in u44[:40]:
+                print(f"        {s:>3}px  {w}")
+    finally:
+        srv.terminate()
+    print(("OK: " if not FAILS else "FAILED: ") + f"{PASSES[0]} passed, {len(FAILS)} failed")
+    if FAILS:
+        sys.exit(1)
+
+
+TOUR_SMALL = {}
+
+if __name__ == "__main__":
+    asyncio.run(main())
