@@ -21,3 +21,21 @@
 .srs-q b bdi {
   unicode-bidi: isolate
 }
+
+/* Prompt personas (phase 3): a role you give the model, not a job title. A small tag beside the name, like the
+   abbreviation tag, in purple so the two do not look alike. */
+.perstag {
+  display: inline-block;
+  font: 700 11.5px/1.5 var(--f-ui);
+  color: var(--purple);
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-br);
+  border-radius: 6px;
+  padding: 0 6px;
+  margin-inline-start: 6px;
+  vertical-align: middle;
+  white-space: nowrap
+}
+.ralt.pers-note b {
+  color: var(--purple)
+}

@@ -293,6 +293,22 @@ async def tour(t, skip=()):
         await t.tap("#rview .rv-x")
         check("card: closes", not await t.visible("#rview"))
 
+    async def personas():
+        """a prompt persona (Devil's advocate) says so on its card and in the list; a job title (Photographer) does not"""
+        await pg.evaluate("() => window.openRoleView('devil')"); await t.wait(400)
+        got = await pg.evaluate("() => [document.querySelector('#rview .hero-he .perstag')?.textContent, !!document.querySelector('#rview .pers-note')]")
+        check("personas: the card of a persona shows the tag and what it means", got[0] == "דמות לפרומפט" and got[1], str(got))
+        await t.tap("#rview .rv-x")
+        await pg.evaluate("() => window.openRoleView('photog')"); await t.wait(400)
+        got = await pg.evaluate("() => document.querySelectorAll('#rview .perstag, #rview .pers-note').length")
+        check("personas: the card of a job title has no persona tag", got == 0, f"{got} found")
+        await t.tap("#rview .rv-x")
+        await t.tap('nav.ap-tabs button[data-tab="bank"]')
+        await pg.fill("#q", "Devil"); await t.wait(400)
+        row = await pg.evaluate("() => { const r = document.querySelector('#list .rrow[data-rid=devil]'); return r && [!!r.querySelector('.perstag'), r.getAttribute('aria-label')]; }")
+        check("personas: the list row shows the tag and says it to a screen reader", bool(row) and row[0] and "דמות לפרומפט" in row[1], str(row))
+        await pg.fill("#q", ""); await t.wait(400)
+
     async def find():
         await t.tap('nav.ap-tabs button[data-tab="find"]')
         await t.tap('.fd-sw button[data-fm="wiz"]')
@@ -532,7 +548,7 @@ async def tour(t, skip=()):
         await t.tap('nav.ap-tabs button[data-tab="home"]')
         check("home: still shows after the tour", len(await t.text('section[data-sec="home"]')) > 100)
 
-    for name, fn in [("first run", first_run), ("tabs", tabs), ("home", home), ("bank", bank), ("card", card), ("find", find),
+    for name, fn in [("first run", first_run), ("tabs", tabs), ("home", home), ("bank", bank), ("card", card), ("personas", personas), ("find", find),
                      ("studio", studio), ("boosts", boosts), ("practice", practice), ("mixed round", mixed), ("arena", arena),
                      ("foundations", foundations), ("hats map", hats), ("daily workout", daily), ("journey", journey), ("home again", back_home)]:
         await t.section(name, fn)

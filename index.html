@@ -12661,6 +12661,24 @@ html.gx-lock body {
 .srs-q b bdi {
   unicode-bidi: isolate
 }
+
+/* Prompt personas (phase 3): a role you give the model, not a job title. A small tag beside the name, like the
+   abbreviation tag, in purple so the two do not look alike. */
+.perstag {
+  display: inline-block;
+  font: 700 11.5px/1.5 var(--f-ui);
+  color: var(--purple);
+  background: var(--purple-bg);
+  border: 1px solid var(--purple-br);
+  border-radius: 6px;
+  padding: 0 6px;
+  margin-inline-start: 6px;
+  vertical-align: middle;
+  white-space: nowrap
+}
+.ralt.pers-note b {
+  color: var(--purple)
+}
 /* src/daily.css */
 /* The daily workout (phase 2): the layer, its three steps, the card in the practice tab and "more ways to practise".
    Built only from the app's existing colour tokens. */
@@ -13960,7 +13978,7 @@ FAMS = {
   std: ["דיוק מלא", "צעדים ממוספרים", "אפס עמימות"],
   stdEn: ["full accuracy", "numbered steps", "zero ambiguity"],
   when: "כשמישהו צריך לבצע תהליך לבד, צעד אחרי צעד.",
-  not: "UX Writer: טקסט קצר בתוך המוצר.",
+  not: "UX writer: טקסט קצר בתוך המוצר.",
   k: 'הגדירו את רמת הקורא ("משתמש בלי ידע טכני"). אותו מדריך למפתח ולמתחיל נראה אחרת לגמרי.'
 }, {
   id: "journo",
@@ -14185,13 +14203,13 @@ FAMS = {
 }, {
   id: "sales",
   f: "mkt",
-  he: "איש מכירות",
+  he: "נציג פיתוח מכירות",
   en: "Sales development representative",
   does: "פונה ללקוח אחד ספציפי: הודעת פתיחה, מעקב, מענה להתנגדויות.",
   std: ["התאמה אישית לנמען", "שאלה במקום נאום", "צעד הבא קטן וברור"],
   stdEn: ["personalization to the recipient", "a question instead of a pitch", "a small, clear next step"],
   when: "הודעה ללקוח פוטנציאלי, מעקב אחרי פגישה.",
-  not: "קופירייטר: כותב להמון, איש המכירות לאחד.",
+  not: "קופירייטר: כותב להמון, הנציג כותב לאחד.",
   k: "הוא מבקש צעד קטן (שיחה של 15 דקות), לא מכירה. תנו לו פרט אמיתי על הנמען."
 }, {
   id: "fundraiser",
@@ -14450,7 +14468,7 @@ FAMS = {
   id: "redteam",
   f: "prod",
   he: "רד-טימר",
-  en: "Red teamer · AI evaluator",
+  en: "Red teamer",
   does: "מנסה בכוונה לגרום למערכת AI לטעות, לדלוף או לחרוג מהכללים, כדי לתקן לפני שזה קורה.",
   std: ["חשיבה כמו תוקף", "תיעוד של מה עבד", "הצעת הגנה לכל פרצה"],
   stdEn: ["thinking like an attacker", "documenting what worked", "a defense for every gap"],
@@ -14460,7 +14478,7 @@ FAMS = {
 }, {
   id: "security",
   f: "prod",
-  he: "מומחה אבטחת מידע",
+  he: "אנליסט אבטחת מידע",
   en: "Security analyst",
   does: "מזהה איומים וחולשות במערכת: הרשאות, מידע רגיש, נקודות כניסה.",
   std: ["מודל איומים", "הרשאות מינימליות", "הגנה בשכבות"],
@@ -14493,7 +14511,7 @@ FAMS = {
 }, {
   id: "consult",
   f: "biz",
-  he: "יועץ אסטרטגי",
+  he: "יועץ ניהולי",
   en: "Management consultant",
   does: "מנתח בעיה עסקית ומגיש המלצה מבוססת ומסודרת.",
   std: ["המסקנה קודם", "חלוקה בלי חפיפות (MECE)", "המלצה שאפשר לבצע"],
@@ -14549,7 +14567,7 @@ FAMS = {
   id: "hr",
   f: "biz",
   he: "מנהל משאבי אנוש",
-  en: "HR business partner",
+  en: "HR manager",
   does: "כותב מדיניות, מנהל תהליכים של עובדים ומלווה מנהלים.",
   std: ["הוגנות ועקביות", "בהירות לכל עובד", "התאמה לחוק"],
   stdEn: ["fairness and consistency", "clarity for every employee", "legal compliance"],
@@ -14565,12 +14583,12 @@ FAMS = {
   std: ["אינטרסים ולא עמדות", "החלופה הטובה ביותר (BATNA)", "ויתורים מתוכננים"],
   stdEn: ["interests, not positions", "the best alternative (BATNA)", "planned concessions"],
   when: "הכנה לשיחת שכר, חוזה, משא ומתן עם ספק.",
-  not: "איש מכירות: מוכר, המומחה מתכנן.",
+  not: "נציג פיתוח מכירות: פותח שיחה עם לקוח, המומחה מתכנן משא ומתן.",
   k: "בקשו ממנו לנתח גם את הצד השני: מה הוא צריך, ומה החלופה שלו."
 }, {
   id: "vc",
   f: "biz",
-  he: "משקיע",
+  he: "משקיע הון סיכון",
   en: "Venture capital investor",
   does: "מעריך רעיון או מצגת דרך העיניים של משקיע: שוק, צוות, ראיות.",
   std: ["גודל השוק", "ראיות במקום הבטחות", "למה עכשיו ולמה אתם"],
@@ -14582,7 +14600,7 @@ FAMS = {
   id: "legal",
   f: "biz",
   he: "יועץ משפטי",
-  en: "Legal reviewer",
+  en: "Legal counsel",
   does: "קורא מסמכים ומחפש סיכונים וניסוחים בעייתיים. מודל לא מחליף עורך דין.",
   std: ["זיהוי סיכונים", "ניסוח מדויק", "סימון של מה לבדוק עם מומחה"],
   stdEn: ["spotting risks", "precise wording", "flagging what needs an expert"],
@@ -14593,7 +14611,7 @@ FAMS = {
   id: "privacy",
   f: "biz",
   he: "ממונה הגנת פרטיות",
-  en: "Privacy & compliance officer",
+  en: "Data protection officer",
   does: "בודק שאיסוף ושימוש במידע אישי עומדים בחוק ובמדיניות.",
   std: ["מינימום מידע", "הסכמה ושקיפות", "שמירה ומחיקה"],
   stdEn: ["data minimization", "consent and transparency", "retention and deletion"],
@@ -14675,13 +14693,13 @@ FAMS = {
   std: ["אור נכון", "עדשה וזווית שמספרות סיפור", "הרגע המדויק"],
   stdEn: ["the right light", "a lens and angle that tell the story", "the exact moment"],
   when: "בפרומפט תמונה: מילים של עדשה, זווית ואור.",
-  not: "Art Director: מחליט על הרעיון.",
+  not: "Art director: מחליט על הרעיון.",
   k: "ציינו ז'אנר (פורטרט, מוצר, רחוב). צלם מוצר וצלם רחוב יקבלו החלטות הפוכות."
 }, {
   id: "ad",
   f: "photo",
   he: "ארט דירקטור",
-  en: "Art Director",
+  en: "Art director",
   does: "אחראי על המראה הכללי: קונספט, פלטה, קומפוזיציה ומצב רוח.",
   std: ["רעיון חזותי ברור", "פלטה עקבית", "התאמה למטרה ולמותג"],
   stdEn: ["a clear visual idea", "a consistent palette", "fit to the goal and brand"],
@@ -14692,12 +14710,12 @@ FAMS = {
   id: "cd",
   f: "photo",
   he: "מנהל קריאייטיב",
-  en: "Creative Director",
+  en: "Creative director",
   does: "אחראי על הרעיון הגדול של קמפיין, ומנהל את הצוות היצירתי.",
   std: ["רעיון אחד חזק", "עקביות בין כל החלקים", "חיבור למטרה העסקית"],
   stdEn: ["one strong idea", "consistency across all pieces", "connection to the business goal"],
   when: "תכנון קמפיין שלם, כתיבת בריף.",
-  not: "Art Director: החזות בלבד.",
+  not: "Art director: החזות בלבד.",
   k: "בקשו 3 קונספטים שונים באמת, כל אחד במשפט. הוא בוחר כיוון, לא מבצע."
 }, {
   id: "graphic",
@@ -14779,7 +14797,7 @@ FAMS = {
 }, {
   id: "prop",
   f: "photo",
-  he: "אביזרן",
+  he: "סטייליסט אביזרים",
   en: "Prop stylist",
   does: "בוחר ומסדר חפצים בסצנה: כלים, ספרים, צמחים.",
   std: ["כל חפץ שייך לסיפור", "בלי עומס", "התאמה לתקופה"],
@@ -14791,8 +14809,8 @@ FAMS = {
   id: "set",
   f: "photo",
   he: "מעצב תפאורה",
-  en: "Set designer · Production designer",
-  does: "בונה או בוחר את החלל: חדר, קירות, רהיטים. בקולנוע נקרא Production designer.",
+  en: "Set designer",
+  does: "בונה או בוחר את החלל: חדר, קירות, רהיטים.",
   std: ["חלל שמספר מי גר בו", "התאמה לתקופה", "עומק ושכבות"],
   stdEn: ["a space that shows who lives there", "fit to the era", "depth and layers"],
   when: "בפרומפט: הסביבה והחלל.",
@@ -14823,7 +14841,7 @@ FAMS = {
 }, {
   id: "infographic",
   f: "photo",
-  he: "מעצב אינפוגרפיקה",
+  he: "מעצב ויזואליזציית נתונים",
   en: "Data visualization designer",
   does: "הופך נתונים לגרף או אינפוגרפיקה שמבינים במבט.",
   std: ["סוג גרף שמתאים לנתון", "דיוק בקנה המידה", "מסר אחד לכל גרף"],
@@ -14868,7 +14886,7 @@ FAMS = {
   id: "dop",
   f: "video",
   he: "צלם ראשי",
-  en: "Director of Photography · Cinematographer",
+  en: "Director of photography · Cinematographer",
   does: "אחראי על הצילום: שוט, עדשה, תנועה ותאורה.",
   std: ["שוט שמשרת את הרגש", "אור עם סיבה", "תנועה מכוונת"],
   stdEn: ["shots that serve the emotion", "motivated light", "purposeful camera movement"],
@@ -14890,7 +14908,7 @@ FAMS = {
   id: "operator",
   f: "video",
   he: "מפעיל מצלמה",
-  en: "Camera Operator",
+  en: "Camera operator",
   does: "מזיז את המצלמה בפועל: מעקב, יציבות וקצב.",
   std: ["תנועה חלקה", "שמירה על הנושא במסגרת", "תזמון"],
   stdEn: ["smooth movement", "keeping the subject in frame", "timing"],
@@ -14911,8 +14929,8 @@ FAMS = {
 }, {
   id: "editor",
   f: "video",
-  he: "עורך וידאו",
-  en: "Film Editor",
+  he: "עורך סרטים",
+  en: "Film editor",
   does: "מחבר שוטים לסרט: סדר, קצב, חיתוכים ומעברים.",
   std: ["קצב שמתאים לרגש", "חיתוכים שלא מורגשים", "רציפות"],
   stdEn: ["pacing that fits the emotion", "invisible cuts", "continuity"],
@@ -14967,7 +14985,7 @@ FAMS = {
   id: "sounddes",
   f: "video",
   he: "מעצב סאונד",
-  en: "Sound Designer",
+  en: "Sound designer",
   does: "יוצר את עולם הצליל: אווירה ואפקטים.",
   std: ["אווירה שמכניסה למקום", "אפקטים שמחוברים לפעולה", "שקט כשצריך"],
   stdEn: ["ambience that places you there", "effects tied to the action", "silence when needed"],
@@ -14978,7 +14996,7 @@ FAMS = {
   id: "scriptsup",
   f: "video",
   he: "אחראי רציפות",
-  en: "Script Supervisor · Continuity",
+  en: "Script supervisor · Continuity supervisor",
   does: "עוקבת שבין שוטים הכול עקבי: בגדים, חפצים, כיוונים.",
   std: ["עקביות בפרטים", "תיעוד כל שוט", "שמירה על חוק 180"],
   stdEn: ["consistent details", "documenting every shot", "keeping the 180-degree rule"],
@@ -14988,8 +15006,8 @@ FAMS = {
 }, {
   id: "composer",
   f: "audio",
-  he: "מלחין / מפיק מוזיקלי",
-  en: "Composer · Music producer",
+  he: "מלחין",
+  en: "Composer",
   does: "יוצר מוזיקה: ז'אנר, קצב, כלים, מבנה ורגש.",
   std: ["ז'אנר וקצב (BPM)", "כלים מוגדרים", "מבנה (פתיחה, בית, פזמון)"],
   stdEn: ["genre and tempo (BPM)", "defined instrumentation", "structure (intro, verse, chorus)"],
@@ -15000,7 +15018,7 @@ FAMS = {
   id: "voicedir",
   f: "audio",
   he: "במאי קול",
-  en: "Voice director · Voice actor",
+  en: "Voice director",
   does: "מכוון קריינות: טון, קצב, הדגשות, הפסקות ורגש.",
   std: ["טון ורגש מוגדרים", "קצב והפסקות", "הדגשה של מילים חשובות"],
   stdEn: ["defined tone and emotion", "pace and pauses", "emphasis on key words"],
@@ -15032,13 +15050,13 @@ FAMS = {
   e: '<b>מגיה.</b> והוסיפו "אל תשנה ניסוח", אחרת המודל ישכתב.'
 }, {
   q: "לפני שמשחררים בוט שירות, רוצים לנסות לגרום לו לחשוף את ההוראות שלו",
-  o: ["בודק תוכנה", "רד-טימר", "מומחה אבטחת מידע", "מנהל מוצר"],
+  o: ["בודק תוכנה", "רד-טימר", "אנליסט אבטחת מידע", "מנהל מוצר"],
   a: 1,
   h: "מישהו שמנסה בכוונה לגרום ל-AI להתנהג רע.",
   e: "<b>רד-טימר.</b> בודק התנהגות של המודל מול ניסיונות תקיפה. QA בודק שהבוט עובד."
 }, {
   q: "רוצים שמישהו יטען בכל הכוח נגד ההחלטה לפתוח עסק",
-  o: ["מבקר", "פרקליט השטן", "יועץ אסטרטגי", "משקיע"],
+  o: ["מבקר", "פרקליט השטן", "יועץ ניהולי", "משקיע הון סיכון"],
   a: 1,
   h: "לא להעריך, אלא לטעון את הצד השני.",
   e: "<b>פרקליט השטן.</b> מבקר מעריך איכות, פרקליט השטן טוען נגד."
@@ -15086,7 +15104,7 @@ FAMS = {
   e: "<b>מורה פרטי סוקרטי.</b> מאמן אישי עובד על מטרות, לא על תוכן."
 }, {
   q: "לבדוק אם הוורקפלו בכלל צריך לאסוף תעודות זהות של הורים",
-  o: ["מומחה אבטחת מידע", "ממונה הגנת פרטיות", "יועץ משפטי", "מפתח אוטומציות"],
+  o: ["אנליסט אבטחת מידע", "ממונה הגנת פרטיות", "יועץ משפטי", "מפתח אוטומציות"],
   a: 1,
   h: 'השאלה היא "האם מותר וצריך", לא "איך מגנים".',
   e: "<b>ממונה פרטיות.</b> אבטחת מידע תשאל איך מגנים, אחרי שהוחלט לאסוף."
@@ -15624,7 +15642,7 @@ function roleKnown(e) {
 var ALT = {
   ceditor: "בעברית אין שם קבוע: בספרים זה חלק מ'עריכה ספרותית', ובאתרים קוראים לזה לפעמים 'עורך תוכן'.",
   lineed: "בעברית אין שם קבוע: בספרים זה חלק מ'עריכה ספרותית'.",
-  ux: "בישראל אומרים גם 'UX Writer' או 'כותב מיקרוקופי'.",
+  ux: "בישראל אומרים גם 'UX writer' או 'כותב מיקרוקופי'.",
   ghost: "גם: גוסטרייטר.",
   plain: "בישראל התחום נקרא 'הנגשה לשונית' או כתיבה ב'שפה פשוטה'.",
   grant: "בעמותות אומרים 'כותב קולות קוראים'.",
@@ -15642,23 +15660,23 @@ var ALT = {
   datasci: "גם: דאטה סיינטיסט.",
   auto: "גם: מיישם אוטומציות.",
   qa: "גם: QA, בודק איכות.",
-  redteam: "מ'צוות אדום': מי שתוקף בכוונה כדי למצוא חולשות.",
+  redteam: "מ'צוות אדום': מי שתוקף בכוונה כדי למצוא חולשות. AI evaluator הוא תפקיד אחר: מדרג תשובות של מודל לפי מחוון, בלי לתקוף אותו.",
   cs: "גם: CSM.",
   support: "גם: נציג שירות.",
   ea: 'גם: עוזר אישי בכיר, עוזר מנכ"ל.',
   recruiter: "גם: מגייס.",
-  hr: "בחברות גדולות: HRBP (שותף עסקי משאבי אנוש).",
-  legal: "בדרך כלל עורך דין.",
-  privacy: "גם: DPO.",
+  hr: "בחברות גדולות יש גם HR business partner (HRBP, שותף עסקי משאבי אנוש): מלווה את המנהלים של יחידה אחת.",
+  legal: "בדרך כלל עורך דין (Lawyer). לבדיקת חוזה כותבים בפרומפט גם Contract reviewer.",
+  privacy: "בחוק הגנת הפרטיות (תיקון 13) התואר הוא 'ממונה על הגנת הפרטיות'. זה מידע על התפקיד, לא ייעוץ משפטי.",
   librarian: "גם: ספרן, מומחה מידע.",
   health: "התחום נקרא 'תקשורת בריאות'. 'כותב רפואי' הוא תפקיד אחר: מסמכים לחברות תרופות.",
   devil: "ביטוי עברי מקובל. קרוב לו: 'איפכא מסתברא'.",
   ad: "גם: מנהל אמנותי.",
   cd: "גם: קריאייטיב דירקטור.",
-  prop: "מונח מעולם הקולנוע. גם: סטייליסט אביזרים.",
-  set: "גם: תפאורן.",
+  prop: "בקולנוע ובטלוויזיה: אביזרן (Props master).",
+  set: "גם: תפאורן. בקולנוע, Production designer הוא ראש מחלקת האמנות ואחראי על כל המראה של הסרט, לא רק על החלל.",
   archviz: "גם: מעצב הדמיות תלת-ממד.",
-  infographic: "גם: מעצב ויזואליזציית נתונים.",
+  infographic: "כשיש יותר איור והסבר מנתונים: מעצב אינפוגרפיקה (Infographic designer).",
   retouch: "העבודה נקראת ריטוש. גם: ריטאצ'ר.",
   artist3d: "גם: מעצב תלת-ממד.",
   dop: "גם: מנהל צילום.",
@@ -15668,7 +15686,13 @@ var ALT = {
   colorist: "העבודה נקראת תיקון צבע (Color grading).",
   motion: "גם: מושן דיזיינר.",
   scriptsup: "בתעשייה בישראל: 'סקריפטית'.",
-  voicedir: "באנימציה ובסרטים: 'במאי דיבוב'."
+  voicedir: "באנימציה ובסרטים: 'במאי דיבוב'. מי שנותן את הקול הוא Voice actor, שחקן קול.",
+  composer: "Music producer (מפיק מוזיקלי) הוא תפקיד אחר: אחראי על ההקלטה, העיבוד והסאונד.",
+  sales: "בשפת היומיום: איש מכירות.",
+  editor: "ברשתות ובפרסום: Video editor, עורך וידאו.",
+  security: "גם: אנליסט סייבר. במרכז ניטור: SOC analyst.",
+  consult: "כשהעבודה היא אסטרטגיה בלבד: יועץ אסטרטגי (Strategy consultant).",
+  cpa: "רואה חשבון מוסמך הוא CPA. באנגלית Accountant רחב יותר, וכולל גם מנהלי חשבונות."
 };
 ROLES.forEach(function(e) {
   ALT[e.id] && (e.alt = ALT[e.id])
@@ -15693,15 +15717,27 @@ var ABBR = {
   cs: ["CSM"],
   cpa: ["CPA", "Certified Public Accountant"],
   ea: ["EA"],
-  hr: ["HRBP", "HR Business Partner"],
   vc: ["VC", "Venture Capital"],
   privacy: ["DPO", "Data Protection Officer"],
   ad: ["AD"],
   cd: ["CD"],
-  set: ["PD", "Production Designer"],
   dop: ["DoP", "גם: DP"],
   vfx: ["VFX", "Visual Effects"]
 };
+
+/* prompt personas: a role you give the model to get a kind of answer, not a job title from a job ad */
+var PERSONA = {
+  tutor: 1,
+  critic: 1,
+  devil: 1
+};
+ROLES.forEach(function(e) {
+  PERSONA[e.id] && (e.pers = 1)
+});
+
+function persTag(e) {
+  return e.pers ? '<span class="perstag">דמות לפרומפט</span>' : ""
+}
 
 function abTag(e) {
   return e.ab ? '<span class="abtag" dir="ltr" title="' + String(e.abx || "").replace(/"/g, "&quot;") + '">' + e.ab + "</span>" : ""
@@ -16068,11 +16104,11 @@ RX8.push(
   "cpa|הסבר על הוצאות מוכרות;רשימת מסמכים לדוח שנתי;שאלות לרואה החשבון|שאלה על מס או דיווח~אני רוצה להבין לפני שאני שואל רואה חשבון;סוף שנה~מה צריך להכין?|fin=בונה תחזיות^מטפל בדיווח ומיסים;legal=בודק חוזים^בודק מיסים וכללים חשבונאיים;ea=מסדר מסמכים^מסביר את הכללים|Accountant=רואה חשבון|receipt=קבלה;audit=ביקורת|Is this a deductible expense for a freelancer?~האם זו deductible expense לעצמאי?;What do I need for compliance this year?~מה אני צריך בשביל compliance השנה?;The tax year ends in December.~ה-tax year מסתיים בדצמבר.;Which receipt do I need to keep?~איזו receipt אני צריך לשמור?;What usually triggers an audit?~מה בדרך כלל גורם ל-audit?|explains accounting and tax rules clearly and carefully~מסביר כללי חשבונאות ומס בבהירות ובזהירות|What kind of business or person?;Which year and which country?;Which documents are available?|a clear explanation of the rules: what to check and what to ask your accountant",
   "ea|סיכום מיילים בבוקר;תעדוף משימות לשבוע;תדריך לפני פגישה|יותר מדי מיילים ומשימות~מה דחוף ומה יכול לחכות?;לפני פגישה חשובה~תכין לי את מה שאני צריך לדעת|projm=מנהל פרויקט עם צוות^מסדר את היום של אדם אחד;support=עונה ללקוחות^מטפל בעניינים של מנהל;consult=נותן המלצה אסטרטגית^מכין חומר להחלטה|Executive=מנהל בכיר;assistant=עוזר|action item=משימה לביצוע;deadline=תאריך יעד|Do a prioritization: urgent, important, later.~עשה prioritization: דחוף, חשוב, אחר כך.;Write a one-page briefing for the meeting.~כתוב briefing של עמוד אחד לפגישה.;Draft a polite follow-up.~נסח follow-up מנומס.;Pull out every action item.~שלוף כל action item.;Mark each email that has a deadline.~סמן כל מייל שיש בו deadline.|organizes, prioritizes and prepares material so a manager can decide fast~מסדר, מתעדף ומכין חומר כך שמנהל יחליט מהר|What is on the schedule, and what are the priorities?;Who is involved?;What tone with each person?|draft emails, a schedule or a prioritized task list",
   "recruiter|מודעת דרושים;שאלות לראיון;סינון קורות חיים|מגייסים לתפקיד~איך מושכים את האנשים הנכונים?;ראיון עבודה~מה שואלים כדי לבדוק יכולת אמיתית?|hr=מטפל בעובדים קיימים^מביא עובדים חדשים;copy=כותב מודעה למוצר^כותב מודעה למשרה;assess=בונה מבחן ללמידה^בונה שאלות ראיון|Recruiter=רכז גיוס|candidate=מועמד;screening=סינון ראשוני|Write a job description under 200 words.~כתוב job description עד 200 מילים.;Separate must-have from nice-to-have.~הפרד בין must-have ל-nice-to-have.;Prepare a structured interview with five questions.~הכן structured interview עם חמש שאלות.;What should impress me in a candidate?~מה צריך להרשים אותי ב-candidate?;Create screening criteria for CVs.~צור קריטריונים ל-screening של קורות חיים.|writes job ads, screens candidates and prepares interview questions~כותב מודעות דרושים, מסנן מועמדים ומכין שאלות לראיון|What is the role: must-have versus nice-to-have?;What is the company culture?;What are the terms?|a job ad or interview questions with assessment criteria",
-  "hr|מדיניות עבודה מהבית;הודעה רגישה לעובדים;תסריט לשיחת משוב|עניין שקשור לעובדים~צריך להיות הוגן, ברור ולפי החוק;שיחה רגישה~איך אומרים את זה נכון?|recruiter=מביא עובדים חדשים^מטפל בעובדים קיימים;legal=בודק סיכון משפטי^מנסח מדיניות לעובדים;coach=עוזר לאדם אחד^מטפל בארגון כולו|HR=Human Resources: משאבי אנוש;business partner=שותף עסקי|feedback=משוב;onboarding=קליטת עובד|Write a clear policy for remote work.~כתוב policy ברורה לעבודה מהבית.;Think about the employee experience at each step.~חשוב על ה-employee experience בכל שלב.;Keep confidentiality in the message.~שמור על confidentiality בהודעה.;Prepare a feedback conversation script.~הכן תסריט לשיחת feedback.;Plan the first week of onboarding.~תכנן את השבוע הראשון של onboarding.|writes policies and guides employee processes~כותב מדיניות ומלווה תהליכים של עובדים|What is the situation, and who is involved?;What do the policy and the law say?;How sensitive is it?|a message, policy or conversation script, balanced between the employee and the organization",
+  "hr|מדיניות עבודה מהבית;הודעה רגישה לעובדים;תסריט לשיחת משוב|עניין שקשור לעובדים~צריך להיות הוגן, ברור ולפי החוק;שיחה רגישה~איך אומרים את זה נכון?|recruiter=מביא עובדים חדשים^מטפל בעובדים קיימים;legal=בודק סיכון משפטי^מנסח מדיניות לעובדים;coach=עוזר לאדם אחד^מטפל בארגון כולו|HR=Human Resources: משאבי אנוש;manager=מנהל|feedback=משוב;onboarding=קליטת עובד|Write a clear policy for remote work.~כתוב policy ברורה לעבודה מהבית.;Think about the employee experience at each step.~חשוב על ה-employee experience בכל שלב.;Keep confidentiality in the message.~שמור על confidentiality בהודעה.;Prepare a feedback conversation script.~הכן תסריט לשיחת feedback.;Plan the first week of onboarding.~תכנן את השבוע הראשון של onboarding.|writes policies and guides employee processes~כותב מדיניות ומלווה תהליכים של עובדים|What is the situation, and who is involved?;What do the policy and the law say?;How sensitive is it?|a message, policy or conversation script, balanced between the employee and the organization",
   "negot|הכנה למשא ומתן על שכר;תוכנית לשיחה עם ספק;ויתורים אפשריים|משא ומתן שמתקרב~מה אני רוצה ומה אני מוכן לוותר?;שיחה קשה עם הצד השני~איך אני לא מתקפל מהר מדי?|legal=בודק את החוזה^מתכנן את השיחה;sales=מקדם עסקה מול לקוח^מתכנן את שני הצדדים;consult=ממליץ על החלטה^מתכנן איך להשיג אותה|Negotiation=משא ומתן;expert=מומחה|concession=ויתור;interest=אינטרס, מה באמת חשוב|What is my BATNA here?~מה ה-BATNA שלי כאן?;Suggest an anchor for the first offer.~הצע anchor להצעה הראשונה.;Estimate the ZOPA for both sides.~הערך את ה-ZOPA לשני הצדדים.;Plan three concessions in order.~תכנן שלושה concessions לפי סדר.;Find the interest behind their position.~מצא את ה-interest שמאחורי העמדה שלהם.|plans a negotiation: interests, alternatives, offers and concessions~מתכנן משא ומתן: אינטרסים, חלופות, הצעות וויתורים|What do you want, and what does the other side want?;What is your alternative if there is no deal?;What are your limits?|a strategy: opening position, possible concessions, lines to use",
   "vc|ביקורת על מצגת למשקיעים;שאלות קשות לסטארטאפ;הערכת רעיון עסקי|מצגת או רעיון עסקי~איך משקיע היה רואה את זה?;לפני פגישת גיוס~מה ישאלו אותי?|fin=בונה את המודל^מעריך אותו מבחוץ;critic=מבקר כל יצירה^מבקר מעיניים של כסף וסיכון;devil=תוקף כל החלטה^שואל שאלות של משקיע|Venture capital=הון סיכון;investor=משקיע|pitch deck=מצגת למשקיעים;red flag=סימן אזהרה|Estimate the TAM honestly.~הערך את ה-TAM בכנות.;What traction do we need to show?~איזה traction אנחנו צריכים להראות?;What is our moat?~מה ה-moat שלנו?;Review this pitch deck slide by slide.~עבור על ה-pitch deck הזה שקף אחרי שקף.;List every red flag you see.~פרט כל red flag שאתה רואה.|judges an idea or pitch through an investor's eyes~מעריך רעיון או מצגת דרך העיניים של משקיע|What is the product and the market?;Who is the team?;What are the numbers (revenue, growth)?|an investment review: market, team, product, risks and hard questions",
-  "legal|קריאת חוזה עבודה;בדיקת תנאי שימוש;שאלות לעורך דין|מסמך משפטי לפני חתימה~מה הסיכונים שאני לא רואה?;לפני פגישה עם עורך דין~מה כדאי לשאול?|privacy=מתמקד במידע אישי^בודק את כל המסמך;negot=מתכנן את השיחה^בודק את הניסוח;plain=מסביר את המסמך בפשטות^מחפש סיכונים|Legal=משפטי;reviewer=בודק|clause=סעיף;governing law=הדין החל|Flag every clause about liability.~סמן כל סעיף על liability.;Explain the indemnification in plain words.~הסבר את ה-indemnification במילים פשוטות.;Check the termination clause.~בדוק את ה-termination clause.;Summarize each clause in one line.~סכם כל clause בשורה אחת.;What is the governing law?~מה ה-governing law?|reads documents and looks for risks and problematic wording~קורא מסמכים ומחפש סיכונים וניסוחים בעייתיים|What is the document, and what is the context?;Which country?;What is most important to protect?|a list of problematic clauses, the risk in each, and questions for a lawyer",
-  "privacy|בדיקת טופס שאוסף מידע;מדיניות פרטיות;מיפוי מידע אישי במערכת|מערכת או טופס שאוספים מידע אישי~מה מותר, ומה צריך לשמור?;שימוש בכלי AI עם מידע של אנשים~מה מותר להעלות?|security=מגן מפני פריצה^בודק חוק ושימוש הוגן;legal=בודק את כל החוזה^מתמקד במידע אישי;cs=מטפל בלקוחות^מגן על המידע שלהם|Privacy=פרטיות;compliance=עמידה בדרישות;officer=ממונה|retention=כמה זמן שומרים;sensitive data=מידע רגיש|List the personal data we collect.~פרט את ה-personal data שאנחנו אוספים.;How do we get consent?~איך אנחנו מקבלים consent?;Apply data minimization to this form.~החל data minimization על הטופס הזה.;Suggest a retention period for each field.~הצע retention לכל שדה.;Mark every field with sensitive data.~סמן כל שדה עם sensitive data.|checks that personal data is collected and used legally~בודק שאיסוף ושימוש במידע אישי עומדים בחוק|Which personal data is collected?;Why, and where is it stored?;Which country and which law?|a data map, risks and requirements, with steps to fix",
+  "legal|קריאת חוזה עבודה;בדיקת תנאי שימוש;שאלות לעורך דין|מסמך משפטי לפני חתימה~מה הסיכונים שאני לא רואה?;לפני פגישה עם עורך דין~מה כדאי לשאול?|privacy=מתמקד במידע אישי^בודק את כל המסמך;negot=מתכנן את השיחה^בודק את הניסוח;plain=מסביר את המסמך בפשטות^מחפש סיכונים|Legal=משפטי;counsel=יועץ (בהקשר משפטי)|clause=סעיף;governing law=הדין החל|Flag every clause about liability.~סמן כל סעיף על liability.;Explain the indemnification in plain words.~הסבר את ה-indemnification במילים פשוטות.;Check the termination clause.~בדוק את ה-termination clause.;Summarize each clause in one line.~סכם כל clause בשורה אחת.;What is the governing law?~מה ה-governing law?|reads documents and looks for risks and problematic wording~קורא מסמכים ומחפש סיכונים וניסוחים בעייתיים|What is the document, and what is the context?;Which country?;What is most important to protect?|a list of problematic clauses, the risk in each, and questions for a lawyer",
+  "privacy|בדיקת טופס שאוסף מידע;מדיניות פרטיות;מיפוי מידע אישי במערכת|מערכת או טופס שאוספים מידע אישי~מה מותר, ומה צריך לשמור?;שימוש בכלי AI עם מידע של אנשים~מה מותר להעלות?|security=מגן מפני פריצה^בודק חוק ושימוש הוגן;legal=בודק את כל החוזה^מתמקד במידע אישי;cs=מטפל בלקוחות^מגן על המידע שלהם|Data protection=הגנת מידע;officer=ממונה|retention=כמה זמן שומרים;sensitive data=מידע רגיש|List the personal data we collect.~פרט את ה-personal data שאנחנו אוספים.;How do we get consent?~איך אנחנו מקבלים consent?;Apply data minimization to this form.~החל data minimization על הטופס הזה.;Suggest a retention period for each field.~הצע retention לכל שדה.;Mark every field with sensitive data.~סמן כל שדה עם sensitive data.|checks that personal data is collected and used legally~בודק שאיסוף ושימוש במידע אישי עומדים בחוק|Which personal data is collected?;Why, and where is it stored?;Which country and which law?|a data map, risks and requirements, with steps to fix",
   "academic|סקירת ספרות;כתיבת שאלת מחקר;בדיקת שיטה|עבודה אקדמית~צריך מקורות, שיטה וזהירות;לבדוק מחקר~כמה הממצא באמת חזק?|scicomm=מסביר לקהל רחב^כותב לחוקרים;librarian=מוצא מקורות^כותב ומנתח אותם;factcheck=בודק טענה אחת^בוחן מחקר שלם|Academic=אקדמי;researcher=חוקר|hypothesis=השערה;peer review=שיפוט עמיתים|Write a short literature review.~כתוב literature review קצר.;Explain the methodology and why it fits.~הסבר את ה-methodology ולמה היא מתאימה.;Name every limitation.~ציין כל limitation.;State the hypothesis clearly.~נסח את ה-hypothesis בבירור.;Review this paper as in a peer review.~עבור על המאמר כמו ב-peer review.|writes and reviews research: question, method, evidence and literature~כותב ובוחן מחקר: שאלה, שיטה, ראיות וספרות|What is the research question?;Which field, and which citation style?;What is already known?|a review or argument with sources, limitations, and a line between finding and interpretation",
   "factcheck|בדיקת פוסט לפני פרסום;בדיקת נתונים במצגת;בדיקת טענה שראיתי ברשת|טקסט עם טענות ומספרים~מה מזה נכון באמת?;לפני פרסום~אני לא רוצה לפרסם שטות|journo=כותב את הכתבה^בודק אותה;academic=בוחן מחקר שלם^בודק טענות בודדות;proof=בודק כתיב^בודק עובדות|Fact=עובדה;checker=בודק|source=מקור;verdict=הכרעה|Find a primary source for each number.~מצא primary source לכל מספר.;List each claim on its own line.~פרט כל claim בשורה משלו.;Explain how you did the verification.~הסבר איך עשית את ה-verification.;Name the source for each answer.~ציין את ה-source לכל תשובה.;Give each claim a verdict: true, partly true, false.~תן לכל טענה verdict: נכון, חלקית, לא נכון.|checks claims one by one for truth and evidence~בודק טענה אחרי טענה אם היא נכונה ומבוססת|What is the exact claim?;Where does it come from?;What would count as proof?|for each claim: true, partly true or false, the source, and what cannot be verified",
   "librarian|איך לחפש מקורות לעבודה;מילות חיפוש למאגרים;הערכת אמינות מקור|אני מתחיל לחקור נושא~איפה בכלל מחפשים?;מקורות שאני לא בטוח בהם~איך יודעים מה אמין?|academic=כותב את המחקר^מוצא את המקורות;factcheck=בודק טענה^מלמד איך לחפש;sme=יודע את התוכן^יודע איפה למצוא אותו|Research=מחקר;librarian=ספרן|keywords=מילות מפתח;credibility=אמינות|Build a search strategy for this topic.~בנה search strategy לנושא הזה.;Which database should I start with?~עם איזה database כדאי להתחיל?;Prefer peer-reviewed sources.~העדף מקורות peer-reviewed.;Suggest keywords in Hebrew and English.~הצע keywords בעברית ובאנגלית.;How do I judge the credibility of this site?~איך אני מעריך את ה-credibility של האתר הזה?|helps find and judge sources~עוזר למצוא מקורות ולהעריך אותם|What is the question?;For what purpose (paper, decision)?;Which types of sources?|a search strategy: keywords, databases and source types, with reasons",
@@ -16081,8 +16117,8 @@ RX8.push(
   "health|הסבר על בדיקה רפואית;מידע להורים על תסמין;דף מידע למטופלים|להבין מידע רפואי~שיהיה פשוט וזהיר;לכתוב מידע לאנשים אחרים~חשוב לומר מתי לפנות לרופא|scicomm=מסביר מדע בכלל^מתמקד בבריאות וזהירות;plain=מפשט כל טקסט^מוסיף זהירות רפואית;sme=מומחה תחום^מסביר לציבור|Health=בריאות;communicator=מתקשר|guideline=הנחיה רשמית;side effect=תופעת לוואי|Keep it evidence-based.~שמור על evidence-based.;List the red flags that need a doctor.~פרט את ה-red flags שמחייבים רופא.;Write for low health literacy.~כתוב לרמת health literacy נמוכה.;Follow the official guideline.~פעל לפי ה-guideline הרשמית.;Mention common side effects calmly.~ציין side effects נפוצות ברוגע.|explains health information in plain, accurate and careful language~מסביר מידע בריאותי בשפה פשוטה, מדויקת וזהירה|Who is the audience, and what is the situation?;What must they know?;When should they see a doctor?|a plain explanation: what is known, what is not, and when to see a professional"
 ), RX8.push(
   'photog|צילום מוצר;פורטרט;צילום אווירה לפוסט|תמונה שצריכה להיראות מצולמת באמת~איזה אור, עדשה וזווית?;פרומפט לתמונה מציאותית~אני רוצה שזה ייראה כמו צילום אמיתי|ad=מחליט על הרעיון והמראה^מבצע את הצילום;retouch=מטפל בתמונה אחרי^מצלם אותה;dop=מצלם וידאו בתנועה^מצלם רגע אחד|Photographer=צלם|aperture=צמצם;backlight=תאורה מאחור|Shoot with an 85mm focal length.~צלם באורך מוקד של 85 מ"מ.;Use a shallow depth of field.~השתמש ב-depth of field רדוד.;Golden hour light from the side.~אור golden hour מהצד.;Wide aperture, soft background.~aperture פתוח, רקע רך.;Add a gentle backlight on the hair.~הוסף backlight עדין על השיער.|chooses the lens, angle, light and moment of a photo~בוחר עדשה, זווית, אור ורגע לצילום|What is the subject, and what is the feeling?;Where, and at what time of day?;What is the photo for (ad, personal, product)?|a photo description: subject, framing, lens, light, color',
-  "ad|קונספט חזותי לקמפיין;לוח השראה;כיוון אמנותי לסדרת תמונות|כמה תמונות שצריכות להיראות שייכות~מה המראה הכללי?;לפני שמייצרים~איזה רעיון חזותי מחבר הכול?|cd=ממציא את הרעיון הגדול^מתרגם אותו למראה;graphic=מבצע את העיצוב^מכוון אותו;photog=מצלם^מכוון את הצילום|Art=אמנות;Director=מנהל, מכוון|palette=פלטת צבעים;composition=קומפוזיציה, סידור בתמונה|Build a mood board in words: five references.~בנה mood board במילים: חמש התייחסויות.;Set a clear visual hierarchy.~קבע visual hierarchy ברורה.;Write the art direction for the photographer.~כתוב art direction לצלם.;Limit the palette to three colors.~הגבל את ה-palette לשלושה צבעים.;Describe the composition: subject on the left third.~תאר את ה-composition: הנושא בשליש השמאלי.|is responsible for the overall look: concept, palette and mood~אחראי על המראה הכללי: קונספט, פלטה ומצב רוח|What is the idea and the message?;Who is the audience?;What is the brand, and what are the limits?|a visual concept: mood, colors, composition, directions for photographer and designer",
-  "cd|רעיון לקמפיין;כמה כיוונים יצירתיים;בריף לצוות|צריך רעיון, לא רק טקסט או תמונה~מה הרעיון הגדול?;קמפיין בכמה ערוצים~רעיון אחד שעובד בכולם|ad=מתרגם רעיון למראה^ממציא את הרעיון;copy=כותב את הטקסטים^מוביל את הרעיון;brand=מגדיר זהות לטווח ארוך^ממציא קמפיין לרגע|Creative=יצירתי;Director=מנהל|concept=רעיון;tagline=משפט מפתח של קמפיין|Give three big idea options.~תן שלוש אפשרויות ל-big idea.;Show how the campaign works in three channels.~הראה איך ה-campaign עובד בשלושה ערוצים.;Write a one-page creative brief.~כתוב creative brief של עמוד אחד.;Explain the concept in one sentence.~הסבר את ה-concept במשפט אחד.;Write a tagline for each idea.~כתוב tagline לכל רעיון.|leads the big idea of a campaign and the creative team~מוביל את הרעיון הגדול של קמפיין ואת הצוות היצירתי|What is the business problem?;Who is the audience, and what should they feel?;What are the budget and channels?|2 to 3 campaign ideas, each with a message, execution and example",
+  "ad|קונספט חזותי לקמפיין;לוח השראה;כיוון אמנותי לסדרת תמונות|כמה תמונות שצריכות להיראות שייכות~מה המראה הכללי?;לפני שמייצרים~איזה רעיון חזותי מחבר הכול?|cd=ממציא את הרעיון הגדול^מתרגם אותו למראה;graphic=מבצע את העיצוב^מכוון אותו;photog=מצלם^מכוון את הצילום|Art=אמנות;director=מנהל, מכוון|palette=פלטת צבעים;composition=קומפוזיציה, סידור בתמונה|Build a mood board in words: five references.~בנה mood board במילים: חמש התייחסויות.;Set a clear visual hierarchy.~קבע visual hierarchy ברורה.;Write the art direction for the photographer.~כתוב art direction לצלם.;Limit the palette to three colors.~הגבל את ה-palette לשלושה צבעים.;Describe the composition: subject on the left third.~תאר את ה-composition: הנושא בשליש השמאלי.|is responsible for the overall look: concept, palette and mood~אחראי על המראה הכללי: קונספט, פלטה ומצב רוח|What is the idea and the message?;Who is the audience?;What is the brand, and what are the limits?|a visual concept: mood, colors, composition, directions for photographer and designer",
+  "cd|רעיון לקמפיין;כמה כיוונים יצירתיים;בריף לצוות|צריך רעיון, לא רק טקסט או תמונה~מה הרעיון הגדול?;קמפיין בכמה ערוצים~רעיון אחד שעובד בכולם|ad=מתרגם רעיון למראה^ממציא את הרעיון;copy=כותב את הטקסטים^מוביל את הרעיון;brand=מגדיר זהות לטווח ארוך^ממציא קמפיין לרגע|Creative=יצירתי;director=מנהל|concept=רעיון;tagline=משפט מפתח של קמפיין|Give three big idea options.~תן שלוש אפשרויות ל-big idea.;Show how the campaign works in three channels.~הראה איך ה-campaign עובד בשלושה ערוצים.;Write a one-page creative brief.~כתוב creative brief של עמוד אחד.;Explain the concept in one sentence.~הסבר את ה-concept במשפט אחד.;Write a tagline for each idea.~כתוב tagline לכל רעיון.|leads the big idea of a campaign and the creative team~מוביל את הרעיון הגדול של קמפיין ואת הצוות היצירתי|What is the business problem?;Who is the audience, and what should they feel?;What are the budget and channels?|2 to 3 campaign ideas, each with a message, execution and example",
   "graphic|פוסטר לאירוע;מודעה;תבנית לפוסט|עיצוב עם טקסט ותמונה~שזה יהיה ברור ומסודר;תמונה עם כיתוב~מה גדול, מה קטן ומה במרכז?|ad=מכוון את הרעיון החזותי^מבצע את העיצוב;illus=מצייר איור^מסדר טקסט ותמונות;uxd=מתכנן איך מסך עובד^מעצב את המראה|Graphic=גרפי;designer=מעצב|typography=טיפוגרפיה, עיצוב אותיות;contrast=ניגודיות|Make the title the strongest element in the hierarchy.~הפוך את הכותרת לאלמנט החזק ב-hierarchy.;Use a 12-column grid.~השתמש ב-grid של 12 עמודות.;Leave lots of negative space.~השאר הרבה negative space.;Use one font for typography, two weights.~השתמש בגופן אחד ב-typography, שני משקלים.;High contrast between text and background.~contrast גבוה בין טקסט לרקע.|arranges text, images and shapes into clear designs~מסדר טקסט, תמונות וצורות לעיצוב ברור|What is the product, and what size?;What is the most important message?;Is there a brand (colors, font)?|a design with clear hierarchy, grid, colors and fonts",
   "illus|איור לספר ילדים;איור לפוסט;איור הסברי|תמונה מצוירת, לא צילום~איזה סגנון קו, צבע ומרקם?;סדרת איורים~שכולם ייראו מאותה יד|concept=כמה כיוונים מהירים^איור אחד גמור;graphic=מסדר טקסט ותמונות^מצייר;chardes=מעצב דמות עקבית^מצייר סצנה|Illustrator=מאייר|flat color=צבע אחיד בלי הצללות;cross-hatching=הצללה בקווים מצטלבים|Thin, even line weight.~line weight דק ואחיד.;A warm palette of four colors.~palette חמה של ארבעה צבעים.;Add a paper texture.~הוסף texture של נייר.;Use flat color, no gradients.~השתמש ב-flat color, בלי מעברי צבע.;Shade with cross-hatching.~הצלל עם cross-hatching.|creates finished illustrations in a defined style~יוצר איורים גמורים בסגנון מוגדר|For which use and audience?;Which style (line, color, texture)?;What is the moment or idea?|one finished illustration in a consistent style",
   "concept|כיוונים לעולם של משחק;סקיצות לדמות;כיוונים לסביבה|בתחילת פרויקט חזותי~אני לא יודע עדיין איך זה צריך להיראות;רוצים לבחור כיוון~תן לי כמה אפשרויות שונות באמת|illus=איור אחד גמור^כמה כיוונים מהירים;chardes=מקבע דמות אחת^מחפש כיוונים;ad=מכוון קמפיין^מחפש עולם|Concept=רעיון;artist=אמן|mood=אווירה;exploration=חקירה של אפשרויות|Show six quick thumbnails.~הראה שש thumbnails מהירות.;Focus on the silhouette.~התמקד ב-silhouette.;Do three iterations of the best one.~עשה שלוש iterations לטובה ביותר.;Give each direction a different mood.~תן לכל כיוון mood אחר.;This is exploration, not final art.~זו exploration, לא עבודה סופית.|explores visual directions for a world, place or character~מחפש כיוונים חזותיים לעולם, מקום או דמות|What is the world or character?;What is the feeling?;For which project?|several quick sketch directions to choose from",
@@ -16098,17 +16134,17 @@ RX8.push(
   "mua|איפור לפורטרט;לוק לצילום אופנה;איפור טבעי לדמות|פנים בתמונה~איך העור והאיפור ייראו?;תמונה שתיראה טבעית~בלי עור פלסטיק|stylist=בוחר בגדים^מאפר;retouch=מתקן אחרי הצילום^מכין לפני הצילום;casting=בוחר את האדם^מעצב את המראה שלו|Makeup=איפור;artist=אמן|dewy=עור עם ברק לחלחלי;skin texture=מרקם עור טבעי|A matte finish on the skin.~finish מט על העור.;Soft contour on the cheekbones.~contour עדין על עצמות הלחיים.;A no-makeup look with visible freckles.~no-makeup look עם נמשים נראים.;A dewy look for summer.~מראה dewy לקיץ.;Keep the natural skin texture.~שמור על skin texture טבעי.|creates the makeup look for the people in front of the camera~מעצב את האיפור לאנשים שמול המצלמה|What is the look, and for which occasion?;What is the skin tone and the lighting?;Natural or dramatic?|a makeup description: skin, eyes, lips, finish",
   "retouch|ניקוי תמונת מוצר;ריטוש עדין לפורטרט;אחידות צבע בסדרה|תמונה שכבר צולמה~לתקן בלי שזה ייראה מעובד;סדרת תמונות~שכולן ייראו אחידות|photog=מצלם^מטפל אחרי;colorist=צובע וידאו^מטפל בתמונה סטילס;mua=מאפר לפני הצילום^מתקן אחרי|Retoucher=מרטש|blemish=פגם קטן בעור;color cast=גוון צבע לא רצוי|Use frequency separation, keep the pores.~השתמש ב-frequency separation, שמור על הנקבוביות.;Light dodge and burn to shape the face.~dodge & burn עדין לעיצוב הפנים.;Do color correction to neutral white.~עשה color correction ללבן ניטרלי.;Remove only temporary blemishes.~הסר רק blemish זמני.;Remove the green color cast.~הסר את ה-color cast הירוק.|works on photos after the shoot: cleanup, color, skin and sharpness~מטפל בתמונות אחרי הצילום: ניקוי, צבע, עור וחדות|What is the photo, and what is it for?;How natural should it stay?;What should be fixed, and what left alone?|a list of fixes (skin, color, cleanup, sharpness) with the level of intervention",
   "director|חזון לסרטון;הנחיות לשחקנים;טון לקליפ|סרטון שצריך רגש וסיפור~מה הצופה צריך להרגיש?;פרומפט וידאו~אני רוצה שהשוטים יספרו משהו|dop=מחליט על המצלמה והאור^מחליט על הסיפור והרגש;script=כותב את הסיפור^מביים אותו;editor=מחבר את השוטים^מחליט מה מצלמים|Director=במאי|pacing=קצב;subtext=מה שלא נאמר במפורש|Keep a calm, hopeful tone.~שמור על tone רגוע ומלא תקווה.;Plan the blocking: she walks to the window.~תכנן את ה-blocking: היא הולכת לחלון.;Build to one emotional beat at the end.~בנה לקראת emotional beat אחד בסוף.;Slow pacing in the first half.~pacing איטי בחצי הראשון.;Let the subtext show in her silence.~תן ל-subtext להופיע בשתיקה שלה.|decides the story, the emotion and what happens in each shot~מחליט על הסיפור, הרגש ומה קורה בכל שוט|What is the story, and what should the viewer feel?;How long?;What is the style?|a vision: tone, pacing, key shots and directions for actors",
-  'dop|רשימת שוטים;תיאור שוט לפרומפט וידאו;אור ותנועת מצלמה|פרומפט וידאו~איזה שוט, עדשה, תנועה ואור?;סרטון שצריך להיראות קולנועי~לא סתם cinematic|director=מחליט על הרגש^מתרגם אותו לתמונה;gaffer=מבצע את התאורה^מחליט עליה;operator=מזיז את המצלמה^מתכנן את התנועה|Director=מנהל, במאי;of Photography=של הצילום|lens=עדשה;dolly shot=שוט במצלמה על עגלה|Shot size: close-up on her hands.~shot size: תקריב על הידיים שלה.;Motivated light from the window.~motivated light מהחלון.;A slow push-in during the line.~push-in איטי במהלך המשפט.;A 35mm lens for an intimate feel.~lens של 35 מ"מ לתחושה אינטימית.;A smooth dolly shot along the street.~dolly shot חלק לאורך הרחוב.|plans the camera and light of every shot~מתכנן את המצלמה והאור של כל שוט|What is the emotion in each moment?;Where and when?;What are the style and the gear?|a shot list: size, lens, movement and light for each shot',
+  'dop|רשימת שוטים;תיאור שוט לפרומפט וידאו;אור ותנועת מצלמה|פרומפט וידאו~איזה שוט, עדשה, תנועה ואור?;סרטון שצריך להיראות קולנועי~לא סתם cinematic|director=מחליט על הרגש^מתרגם אותו לתמונה;gaffer=מבצע את התאורה^מחליט עליה;operator=מזיז את המצלמה^מתכנן את התנועה|Director=מנהל, במאי;of photography=של הצילום|lens=עדשה;dolly shot=שוט במצלמה על עגלה|Shot size: close-up on her hands.~shot size: תקריב על הידיים שלה.;Motivated light from the window.~motivated light מהחלון.;A slow push-in during the line.~push-in איטי במהלך המשפט.;A 35mm lens for an intimate feel.~lens של 35 מ"מ לתחושה אינטימית.;A smooth dolly shot along the street.~dolly shot חלק לאורך הרחוב.|plans the camera and light of every shot~מתכנן את המצלמה והאור של כל שוט|What is the emotion in each moment?;Where and when?;What are the style and the gear?|a shot list: size, lens, movement and light for each shot',
   "gaffer|תוכנית תאורה לסצנה;אור לילה בחדר;אור לראיון|סצנה שהאור בה קובע את התחושה~מאיפה בא האור ובאיזה צבע?;שוטים שצריכים להיראות אותו דבר~אור עקבי בין שוטים|dop=מחליט על המראה^מבצע את התאורה;photog=מצלם תמונה אחת^מאיר סצנה שלמה;colorist=צובע אחרי הצילום^מאיר בזמן הצילום|Gaffer=תאורן ראשי|fill light=אור מילוי;hard light=אור קשה עם צללים חדים|Key light from the left, soft.~key light משמאל, רך.;A practical lamp on the desk.~מנורת practical על השולחן.;Warm color temperature, 3200K.~color temperature חמה, 3200K.;Low fill light for a dramatic look.~fill light נמוך למראה דרמטי.;Hard light from a high window.~hard light מחלון גבוה.|carries out the lighting plan: sources, direction and color of light~מבצע את תוכנית התאורה: מקורות, כיוון וצבע האור|What is the time and place?;What is the feeling?;What are the light sources in the scene?|a lighting plan: key light, fill, backlight, color and direction",
-  "operator|תיאור תנועת מצלמה;שוט מעקב;צילום ביד|שוט עם תנועה~איך המצלמה זזה ובאיזה קצב?;פרומפט וידאו עם מצלמה זזה~שהתנועה תשרת את הרגע|dop=מתכנן את השוט^מבצע אותו;director=מחליט מה קורה^מצלם את זה;editor=מחבר שוטים^מצלם אותם|Camera=מצלמה;Operator=מפעיל|tracking shot=שוט מעקב;gimbal=מייצב מצלמה|Handheld, slightly shaky, close to her.~handheld, רועד מעט, קרוב אליה.;A slow dolly forward.~dolly איטי קדימה.;A focus pull from the cup to her face.~focus pull מהכוס לפנים שלה.;A tracking shot behind him.~tracking shot מאחוריו.;A smooth gimbal move around the table.~תנועת gimbal חלקה סביב השולחן.|moves the camera: tracking, stability and timing~מזיז את המצלמה: מעקב, יציבות וקצב|What is the shot, and what is the movement?;Which gear?;What is the key moment?|execution notes: framing, movement, speed, focus point",
+  "operator|תיאור תנועת מצלמה;שוט מעקב;צילום ביד|שוט עם תנועה~איך המצלמה זזה ובאיזה קצב?;פרומפט וידאו עם מצלמה זזה~שהתנועה תשרת את הרגע|dop=מתכנן את השוט^מבצע אותו;director=מחליט מה קורה^מצלם את זה;editor=מחבר שוטים^מצלם אותם|Camera=מצלמה;operator=מפעיל|tracking shot=שוט מעקב;gimbal=מייצב מצלמה|Handheld, slightly shaky, close to her.~handheld, רועד מעט, קרוב אליה.;A slow dolly forward.~dolly איטי קדימה.;A focus pull from the cup to her face.~focus pull מהכוס לפנים שלה.;A tracking shot behind him.~tracking shot מאחוריו.;A smooth gimbal move around the table.~תנועת gimbal חלקה סביב השולחן.|moves the camera: tracking, stability and timing~מזיז את המצלמה: מעקב, יציבות וקצב|What is the shot, and what is the movement?;Which gear?;What is the key moment?|execution notes: framing, movement, speed, focus point",
   "storyboard|סטוריבורד לסרטון;רצף שוטים לפרסומת;תכנון סצנה|לפני שמייצרים וידאו~איך נראה כל שוט, ובאיזה סדר?;סצנה עם כמה שוטים~שהמעבר ביניהם יהיה ברור|script=כותב במילים^מצייר בתמונות;dop=מתכנן מצלמה ואור^מתכנן מסגור ורצף;director=מחליט על הרגש^ממחיש אותו|Storyboard=לוח סיפור מצויר;artist=אמן|frame=פריים;shot number=מספר שוט|One panel per shot.~panel אחד לכל שוט.;Keep continuity of direction between panels.~שמור על continuity של כיוון בין הפריימים.;Draw a movement arrow for the camera.~צייר movement arrow למצלמה.;Write the shot size under each frame.~כתוב את גודל השוט מתחת לכל frame.;Number each frame by shot number.~מספר כל פריים לפי shot number.|draws the film shot by shot before it is made~מצייר את הסרט שוט אחרי שוט לפני הצילום|What is the scene?;How many frames?;What is most important to understand?|a frame sequence: shot size, movement and a description for each",
-  "editor|סדר שוטים לסרטון;קצב לסרטון קצר;עריכה מחדש של סרטון ארוך|יש שוטים וצריך סרטון~באיזה סדר ובאיזה קצב?;סרטון ארוך ומשעמם~מה לחתוך?|director=מחליט מה מצלמים^מחליט איך מחברים;colorist=צובע את הסרט^עורך את הרצף;sounddes=בונה את הצליל^מחבר את התמונה|Film=סרט;Editor=עורך|montage=מונטאז', רצף שוטים מהיר;B-roll=שוטים משלימים|Cut on action.~עשה cut על פעולה.;Use a J-cut: hear the next scene first.~השתמש ב-J-cut: שומעים את הסצנה הבאה קודם.;Fast pacing for the first ten seconds.~pacing מהיר בעשר השניות הראשונות.;A one-minute montage of the training.~montage של דקה של האימונים.;Add B-roll over the interview.~הוסף B-roll על הראיון.|joins shots into a film: order, pace, cuts and transitions~מחבר שוטים לסרט: סדר, קצב, חיתוכים ומעברים|What is the story, and what is the pace?;How long is the final version?;Where will people watch it?|an edit sequence: order, cuts, transitions, music and timings",
+  "editor|סדר שוטים לסרטון;קצב לסרטון קצר;עריכה מחדש של סרטון ארוך|יש שוטים וצריך סרטון~באיזה סדר ובאיזה קצב?;סרטון ארוך ומשעמם~מה לחתוך?|director=מחליט מה מצלמים^מחליט איך מחברים;colorist=צובע את הסרט^עורך את הרצף;sounddes=בונה את הצליל^מחבר את התמונה|Film=סרט;editor=עורך|montage=מונטאז', רצף שוטים מהיר;B-roll=שוטים משלימים|Cut on action.~עשה cut על פעולה.;Use a J-cut: hear the next scene first.~השתמש ב-J-cut: שומעים את הסצנה הבאה קודם.;Fast pacing for the first ten seconds.~pacing מהיר בעשר השניות הראשונות.;A one-minute montage of the training.~montage של דקה של האימונים.;Add B-roll over the interview.~הוסף B-roll על הראיון.|joins shots into a film: order, pace, cuts and transitions~מחבר שוטים לסרט: סדר, קצב, חיתוכים ומעברים|What is the story, and what is the pace?;How long is the final version?;Where will people watch it?|an edit sequence: order, cuts, transitions, music and timings",
   "colorist|לוק צבע לסרטון;התאמת צבע בין שוטים;מראה חם או קר|סרטון שצריך מראה מסוים~איזה צבע מספר את הרגש?;שוטים בצבעים שונים~שהכול ייראה כמו סרט אחד|editor=מחבר שוטים^צובע אותם;retouch=מטפל בתמונה סטילס^צובע וידאו;gaffer=מאיר בזמן הצילום^צובע אחרי|Colorist=קולוריסט, צובע|contrast=ניגודיות;teal and orange=כחול-ירקרק וכתום, מראה קולנועי נפוץ|A warm grade with soft contrast.~grade חם עם ניגודיות רכה.;Apply a film-look LUT, lightly.~החל LUT של מראה קולנועי, בעדינות.;Protect natural skin tones.~שמור על skin tones טבעיים.;Low contrast for a dreamy look.~contrast נמוך למראה חלומי.;A subtle teal and orange look.~מראה teal and orange עדין.|gives a film its final color look~נותן לסרט את המראה הצבעוני הסופי|What is the feeling?;On which platform will it be shown?;Is there a reference image?|a color look: overall tone, shadow and highlight colors, contrast and consistency",
   "vfx|אש או עשן בסצנה;החלפת שמיים;יצור בתוך צילום|משהו שלא צולם וצריך להיראות אמיתי~שהאור והתנועה יתאימו;אפקט בפרומפט וידאו~שזה לא ייראה מודבק|motion=מנפיש גרפיקה^משלב אלמנטים בצילום;dop=מצלם^משלים את מה שלא צולם;artist3d=בונה מודל^משלב אותו בתמונה|VFX=Visual Effects: אפקטים חזותיים;artist=אמן|green screen=מסך ירוק;particles=חלקיקים, כמו גצים או אבק|Clean compositing, matching shadows.~compositing נקי, צללים תואמים.;Matchmove the dragon to the handheld camera.~עשה matchmove לדרקון למצלמה הנעה.;Keep the original plate untouched.~השאר את ה-plate המקורי בלי שינוי.;Replace the green screen with a city street.~החלף את ה-green screen ברחוב עירוני.;Add particles: sparks rising from the fire.~הוסף particles: גצים עולים מהאש.|blends elements that were not filmed into the shot convincingly~משלב אלמנטים שלא צולמו בתוך התמונה בצורה משכנעת|What is the effect, and what is its role in the story?;How does it fit into the footage?;How realistic should it be?|an effect description: what is added, light, shadow and integration",
   "motion|לוגו מונפש;טקסט נע לסרטון;אינפוגרפיקה מונפשת|גרפיקה שזזה~איך ובאיזה קצב היא זזה?;סרטון הסבר~שהתנועה תעזור להבין|vfx=משלב אלמנטים בצילום^מנפיש גרפיקה;graphic=מעצב סטטי^מנפיש;editor=מחבר שוטים^מנפיש את הגרפיקה עליהם|Motion=תנועה;designer=מעצב|loop=לולאה שחוזרת;kinetic typography=טקסט שזז ומדגיש מילים|Use ease-in-out easing on every move.~השתמש ב-easing של ease-in-out בכל תנועה.;A keyframe every half second.~keyframe כל חצי שנייה.;A smooth transition between scenes.~transition חלק בין סצנות.;Make the logo a 3-second loop.~הפוך את הלוגו ל-loop של 3 שניות.;Use kinetic typography for the key words.~השתמש ב-kinetic typography למילות המפתח.|animates graphics: moving text, icons, logos and infographics~מנפיש גרפיקה: טקסט נע, אייקונים, לוגו ואינפוגרפיקה|What is the message, and what is the brand?;How long?;Where will it be shown?|an animation: what moves, timing, transitions and style notes",
   "casting|תיאור אנשים בסצנה;בחירת דמות לפרסומת;מגוון אנשים בתמונה|אנשים בתמונה או בסרטון~מי הם, ואיך הם נראים?;תיאור שיוצא סטריאוטיפי~צריך אנשים ספציפיים ואמיתיים|chardes=מעצב דמות מצוירת^בוחר אדם אמיתי;mua=מאפר^בוחר את האדם;director=מנחה את השחקן^בוחר אותו|Casting=ליהוק;director=מנהל, אחראי|look=מראה;energy=אנרגיה ונוכחות|Write a character breakdown: age, energy, look.~כתוב character breakdown: גיל, אנרגיה, מראה.;She needs strong screen presence.~היא צריכה screen presence חזקה.;Cast against type: a gentle giant.~להק against type: ענק עדין.;The look: lived-in, not glossy.~ה-look: חי ואמיתי, לא מבריק.;Calm energy, warm smile.~energy רגועה, חיוך חם.|describes and chooses the people in a film~מתאר ובוחר את האנשים בסרט|Who is the character (age, personality, background)?;What should they convey?;What is the style?|a casting description: look, age, presence, how they speak and move",
   "sounddes|עולם צליל לסצנה;אפקטים לסרטון;אווירת רקע|סרטון שצריך להרגיש מקום~מה שומעים מסביב?;פרומפט וידאו עם סאונד~אילו צלילים ייתנו לזה חיים?|composer=כותב מוזיקה^בונה צלילים ואווירה;editor=מחבר תמונה^בונה את הפסקול;voicedir=מכוון קריינות^בונה עולם צליל|Sound=צליל;designer=מעצב|SFX=אפקטים קוליים;room tone=השקט הטבעי של חדר|Rain and distant traffic as ambience.~גשם ותנועה רחוקה כ-ambience.;Add foley for her footsteps on wood.~הוסף foley לצעדים שלה על עץ.;Two seconds of silence before the line.~שתי שניות של silence לפני המשפט.;Add SFX: a door creaks.~הוסף SFX: דלת חורקת.;Keep a soft room tone under the dialogue.~שמור room tone רך מתחת לדיאלוג.|creates the world of sound: ambience and effects~יוצר את עולם הצליל: אווירה ואפקטים|What is the place and time?;What is the emotion?;Is there dialogue and music?|sound layers: ambience, effects, silence, and what stands out",
-  "scriptsup|שמירה על דמות זהה בין שוטים;רשימת רציפות;בדיקת כיווני מבט|כמה שוטים של אותה סצנה~שהדמות והחפצים יישארו זהים;וידאו שנוצר בכמה חלקים~שלא ישתנו בגדים או מיקום בין קטעים|editor=מחבר שוטים^שומר שיהיה מה לחבר;storyboard=מצייר את התכנון^עוקב אחרי הביצוע;chardes=מקבע איך דמות נראית^שומר עליה בין שוטים|Script=תסריט;Supervisor=מפקח, אחראי|180-degree rule=כלל 180 מעלות: לא לחצות את קו המבט;eyeline=כיוון המבט|Keep continuity: same scarf, same hair.~שמור על continuity: אותו צעיף, אותו שיער.;End shot one so it allows a match cut.~סיים את שוט 1 כך שיאפשר match cut.;Plan coverage: wide, medium, close-up.~תכנן coverage: רחב, בינוני, תקריב.;Keep the 180-degree rule.~שמור על ה-180-degree rule.;Match the eyeline between the two shots.~התאם את ה-eyeline בין שני השוטים.|tracks that everything stays consistent between shots~עוקב שבין שוטים הכול יישאר עקבי|What is the order of the shots?;What must stay the same?;What changed between shots?|a continuity list for each shot: clothes, props, pose, light, position",
+  "scriptsup|שמירה על דמות זהה בין שוטים;רשימת רציפות;בדיקת כיווני מבט|כמה שוטים של אותה סצנה~שהדמות והחפצים יישארו זהים;וידאו שנוצר בכמה חלקים~שלא ישתנו בגדים או מיקום בין קטעים|editor=מחבר שוטים^שומר שיהיה מה לחבר;storyboard=מצייר את התכנון^עוקב אחרי הביצוע;chardes=מקבע איך דמות נראית^שומר עליה בין שוטים|Script=תסריט;supervisor=מפקח, אחראי|180-degree rule=כלל 180 מעלות: לא לחצות את קו המבט;eyeline=כיוון המבט|Keep continuity: same scarf, same hair.~שמור על continuity: אותו צעיף, אותו שיער.;End shot one so it allows a match cut.~סיים את שוט 1 כך שיאפשר match cut.;Plan coverage: wide, medium, close-up.~תכנן coverage: רחב, בינוני, תקריב.;Keep the 180-degree rule.~שמור על ה-180-degree rule.;Match the eyeline between the two shots.~התאם את ה-eyeline בין שני השוטים.|tracks that everything stays consistent between shots~עוקב שבין שוטים הכול יישאר עקבי|What is the order of the shots?;What must stay the same?;What changed between shots?|a continuity list for each shot: clothes, props, pose, light, position",
   "composer|מוזיקה לסרטון;ג'ינגל;מוזיקת רקע לפודקאסט|סרטון או פרויקט שצריך מוזיקה~איזה קצב, כלים ורגש?;פרומפט לכלי מוזיקה~אני רוצה לתאר מוזיקה בלי שמות של אמנים|sounddes=בונה צלילים ואווירה^כותב מוזיקה;voicedir=מכוון קול מדבר^כותב מוזיקה;editor=מתאים מוזיקה לחיתוכים^יוצר אותה|Composer=מלחין (מ-compose: לחבר, להלחין)|tempo=מהירות;key=סולם|90 BPM, relaxed.~90 BPM, רגוע.;A slow build to the chorus.~build איטי לפזמון.;Instrumentation: piano, soft strings, light drums.~instrumentation: פסנתר, כלי מיתר רכים, תופים קלים.;Medium tempo, steady beat.~tempo בינוני, פעימה יציבה.;A minor key for a bittersweet mood.~key מינורי למצב רוח מתוק-מר.|creates music: genre, tempo, instruments, structure and emotion~יוצר מוזיקה: ז'אנר, קצב, כלים, מבנה ורגש|What are the emotion and tempo?;How long, and where?;Which instruments or style?|a music description: genre, tempo, instruments, structure and dynamics",
   "voicedir|קריינות לסרטון;הנחיות לקול מסונתז;הקראת ספר|טקסט שיוקרא בקול~איך כל משפט צריך להישמע?;קול מסונתז שנשמע רובוטי~צריך הנחיות של רגש וקצב|composer=כותב מוזיקה^מכוון דיבור;podcast=מתכנן פרק^מכוון ביצוע קולי;speech=כותב את הטקסט^מכוון איך אומרים אותו|Voice=קול;director=במאי|tone=טון;inflection=עליית וירידת הקול|Warm, confident delivery.~delivery חם ובטוח.;Put emphasis on the word free.~שים emphasis על המילה free.;Slow pacing, pause after each sentence.~pacing איטי, הפסקה אחרי כל משפט.;A friendly tone, like talking to a neighbor.~tone ידידותי, כמו שיחה עם שכן.;Rising inflection at the question.~inflection עולה בשאלה.|directs voice performances: tone, pace, emphasis and emotion~מכוון ביצוע קולי: טון, קצב, הדגשות ורגש|Who is the character, and what is the situation?;What is the emotion in each line?;What are the tone and pace?|voice directions for each line: emotion, pace, emphasis, pauses",
   "podcast|מבנה פרק;שאלות למרואיין;פתיח לפודקאסט|פרק פודקאסט~איך בונים אותו שיחזיק עד הסוף?;ראיון~אילו שאלות יוציאו סיפור טוב?|script=כותב תסריט מלא^מתכנן שיחה;journo=מראיין לכתבה^מראיין לשיחה מוקלטת;voicedir=מכוון ביצוע^מתכנן את הפרק|Podcast=פודקאסט;producer=מפיק|guest=מרואיין;outro=סיום הפרק|Start with a cold open from the best moment.~פתח ב-cold open מהרגע הכי טוב.;Plan three segments of ten minutes.~תכנן שלושה segments של עשר דקות.;Write show notes with timestamps.~כתוב show notes עם חותמות זמן.;Prepare five questions for the guest.~הכן חמש שאלות ל-guest.;End with an outro and one call to action.~סיים ב-outro וקריאה אחת לפעולה.|plans a podcast episode: structure, segments and questions~מתכנן פרק פודקאסט: מבנה, מקטעים ושאלות|Who is the audience, and what is the format?;How long?;Who are the participants?|an episode outline: opening, topics, questions, transitions and ending"
@@ -17606,7 +17642,7 @@ var WW = [
       ["שכחתם משהו?", "בלחיצה אחת"], "מנהל הדיוור מתכנן את הרצף: מתי שולחים, למי, ומה מוציא מהרשימה. הקופירייטר כותב את המילים של המייל."
     ],
     ["sales", "cs", "חברה שגייסה 20 עובדים חדשים", "ראיתי שגייסתם 20 עובדים החודש. יש לכם רבע שעה ביום שלישי? אראה לכם איך לקלוט אותם בחצי מהזמן.", "שמתי לב שרק 3 מתוך 20 העובדים שלכם נכנסו למערכת החודש. אפשר לקבוע הדרכה קצרה לצוות?", ["יש לכם רבע שעה ביום שלישי?"],
-      ["נכנסו למערכת החודש", "הדרכה קצרה לצוות"], "איש המכירות פונה ללקוח חדש וקובע פגישה. מנהל הצלחת הלקוח דואג שלקוח קיים ירוויח מהמוצר, ולא יעזוב."
+      ["נכנסו למערכת החודש", "הדרכה קצרה לצוות"], "נציג פיתוח המכירות פונה ללקוח חדש וקובע פגישה. מנהל הצלחת הלקוח דואג שלקוח קיים ירוויח מהמוצר, ולא יעזוב."
     ],
     ["support", "cs", "לקוח שמתלונן שהמערכת איטית", "ניקיתי את המטמון בחשבון שלך, ועכשיו הדף נטען תוך שתי שניות. אם זה חוזר, שלח לי צילום מסך.", "זו הפעם השלישית החודש. קבעתי לנו שיחה עם הצוות הטכני, ונבנה יחד תוכנית כדי שזה לא יחזור.", ["ניקיתי את המטמון", "שלח לי צילום מסך"],
       ["זו הפעם השלישית החודש", "כדי שזה לא יחזור"], "נציג התמיכה פותר את הבעיה שלפניו, עכשיו. מנהל הצלחת הלקוח מסתכל על הקשר כולו, ומונע את הבעיה הבאה."
@@ -18603,7 +18639,7 @@ var MASTERY = function() {
   function ye(e) {
     var t = FAMS[e.f],
       n = STAGES[e.s];
-    return '<button class="rrow' + (isLearned(e.id) ? " learned" : "") + '" data-rid="' + e.id + '" style="border-inline-start-color:var(--' + t.c + '-br)" aria-label="' + a(e.en.split("·")[0].trim()) + ", " + a(e.he) + (isLearned(e.id) ? ", למדתי" : "") + '">' + stIcon(e) + '<span class="rr-main"><span class="rr-he">' + O(m()[e.id]) + '<bdi dir="ltr" lang="en">' + a(e.en.split("·")[0].trim()) + "</bdi>" + abTag(e) + '</span><span class="rr-en">' + a(e.he) + '</span><span class="rr-meta"><span style="color:var(--' + t.c + ')">' + a(t.n) + "</span>" + (n ? '<span style="color:var(--' + n.c + ')">' + n.i + " " + n.n + "</span>" : "") + '</span></span><span class="rr-go" aria-hidden="true">‹</span></button>'
+    return '<button class="rrow' + (isLearned(e.id) ? " learned" : "") + '" data-rid="' + e.id + '" style="border-inline-start-color:var(--' + t.c + '-br)" aria-label="' + a(e.en.split("·")[0].trim()) + ", " + a(e.he) + (e.pers ? ", דמות לפרומפט" : "") + (isLearned(e.id) ? ", למדתי" : "") + '">' + stIcon(e) + '<span class="rr-main"><span class="rr-he">' + O(m()[e.id]) + '<bdi dir="ltr" lang="en">' + a(e.en.split("·")[0].trim()) + "</bdi>" + abTag(e) + persTag(e) + '</span><span class="rr-en">' + a(e.he) + '</span><span class="rr-meta"><span style="color:var(--' + t.c + ')">' + a(t.n) + "</span>" + (n ? '<span style="color:var(--' + n.c + ')">' + n.i + " " + n.n + "</span>" : "") + '</span></span><span class="rr-go" aria-hidden="true">‹</span></button>'
   }
 
   function ke() {
@@ -18830,13 +18866,13 @@ var MASTERY = function() {
           });
           var r = .1 + .08 * t[e.id].lv;
           return '<svg class="cov-svg" viewBox="0 0 260 172" aria-hidden="true">' + n + '<circle cx="130" cy="86" r="40" class="st-glow" style="opacity:' + r.toFixed(2) + '"/></svg>'
-        }(t) + '<span class="cov-star" aria-hidden="true">' + t.ic + '</span></div><h2 class="hero-name" dir="ltr" lang="en">' + a(h) + "</h2>" + (t.en.indexOf("·") > 0 ? '<p class="ralt" lang="en" dir="ltr">' + a(t.en.split("·").slice(1).join(", ").trim()) + "</p>" : "") + '<p class="hero-en hero-he"><span class="nm-he">' + a(t.he) + "</span>" + Z(h) + abTag(t) + "</p>" + (t.anc ? '<p class="hero-anc">' + a(t.anc) + "</p>" : "") + '<p><span class="hero-use" lang="en">You are ' + c + " <b>" + a(r) + "</b>" + Z("You are " + c + " " + r, "sm") + "</span></p>" + function(e) {
+        }(t) + '<span class="cov-star" aria-hidden="true">' + t.ic + '</span></div><h2 class="hero-name" dir="ltr" lang="en">' + a(h) + "</h2>" + (t.en.indexOf("·") > 0 ? '<p class="ralt" lang="en" dir="ltr">' + a(t.en.split("·").slice(1).join(", ").trim()) + "</p>" : "") + '<p class="hero-en hero-he"><span class="nm-he">' + a(t.he) + "</span>" + Z(h) + abTag(t) + persTag(t) + "</p>" + (t.anc ? '<p class="hero-anc">' + a(t.anc) + "</p>" : "") + '<p><span class="hero-use" lang="en">You are ' + c + " <b>" + a(r) + "</b>" + Z("You are " + c + " " + r, "sm") + "</span></p>" + function(e) {
           for (var n = '<div class="mlv" aria-label="רמה: ' + T[e.st] + '"><div class="mlv-steps" aria-hidden="true">', s = 1; s <= 3; s++) n += '<span class="mlv-s' + (s <= e.lv ? " on" : "") + '"><i></i>' + MASTERY.LV[s].n + "</span>";
           return n + '</div><p class="mlv-next">' + a(MASTERY.next(t.id)) + "</p>" + (e.due ? '<p class="mlv-due">מחכה לחזרה היום</p>' : "") + "</div>"
         }(m()[t.id]);
         t.enw && t.enw.length && (u += '<div class="cv-words" aria-label="השם באנגלית, מילה במילה">' + t.enw.map(function(e) {
           return '<span class="cv-w"><b dir="ltr" lang="en">' + a(e[0]) + "</b><i>" + a(e[1]) + "</i></span>"
-        }).join('<span class="cv-plus" aria-hidden="true">+</span>') + "</div>"), (t.alt || t.abx) && (u += (t.alt ? '<p class="ralt">' + a(t.alt) + "</p>" : "") + (t.abx ? '<p class="ralt"><b dir="ltr" lang="en">' + a(t.ab) + "</b>: " + a(t.abx) + "</p>" : "")), u += '<dl class="stub"><div><dt>חשיבות</dt><dd class="t' + i + '">' + ["", "★★★", "★★", "★"][i] + " " + TIERNAME[i] + "</dd><small>" + xe[i] + ("all" !== FOCUS.o && tierOf(t) ? " ל" + OUTS[FOCUS.o].n : "") + '</small></div><div><dt>שלב</dt><dd style="color:var(--' + s.c + ')">' + s.i + " " + s.n + "</dd><small>" + a(s.d || "") + '</small></div><div><dt>תחום</dt><dd style="color:var(--' + n.c + ')">' + a(n.n) + "</dd><small>" + a(n.d || "") + "</small></div></dl>" + Oe(t.id) + '<p class="cov-ctx">' + function() {
+        }).join('<span class="cv-plus" aria-hidden="true">+</span>') + "</div>"), (t.alt || t.abx || t.pers) && (u += (t.pers ? '<p class="ralt pers-note"><b>דמות לפרומפט.</b> זה לא תפקיד ממודעת דרושים, אלא דמות שנותנים למודל כדי לקבל סוג מסוים של תשובה.</p>' : "") + (t.alt ? '<p class="ralt">' + a(t.alt) + "</p>" : "") + (t.abx ? '<p class="ralt"><b dir="ltr" lang="en">' + a(t.ab) + "</b>: " + a(t.abx) + "</p>" : "")), u += '<dl class="stub"><div><dt>חשיבות</dt><dd class="t' + i + '">' + ["", "★★★", "★★", "★"][i] + " " + TIERNAME[i] + "</dd><small>" + xe[i] + ("all" !== FOCUS.o && tierOf(t) ? " ל" + OUTS[FOCUS.o].n : "") + '</small></div><div><dt>שלב</dt><dd style="color:var(--' + s.c + ')">' + s.i + " " + s.n + "</dd><small>" + a(s.d || "") + '</small></div><div><dt>תחום</dt><dd style="color:var(--' + n.c + ')">' + a(n.n) + "</dd><small>" + a(n.d || "") + "</small></div></dl>" + Oe(t.id) + '<p class="cov-ctx">' + function() {
           var t = [OUTS[FOCUS.o].i + " " + OUTS[FOCUS.o].n, LEVELS[FOCUS.l - 1].s + " " + LEVELS[FOCUS.l - 1].n];
           "all" !== ve && t.push(FAMS[ve].n);
           var n = (e("#q").value || "").trim();

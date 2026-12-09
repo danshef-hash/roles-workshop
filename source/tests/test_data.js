@@ -4,15 +4,14 @@
    checks every role, every cross-reference, the names, and the numbers written in the README, the manifest and the
    page title. Exits with code 1 if any check fails.
 
-   KNOWN lists content problems that are already known and are fixed in a later phase (phase 3, names and
-   translations). They are reported but do not fail. When one is fixed, remove it from KNOWN: a known problem that no
+   KNOWN lists content problems that are already known and are left for a later change. It is empty since phase 3
+   (names and translations). Known problems are reported but do not fail. When one is fixed, remove it from KNOWN: a known problem that no
    longer happens fails the run, so the list stays true. */
 "use strict";
 var fs = require("fs"), vm = require("vm"), path = require("path");
 var SOURCE = path.resolve(__dirname, ".."), SRC = path.join(SOURCE, "src"), REPO = path.resolve(SOURCE, "..");
 
 var KNOWN = {
-  "name in the atlas also listed as a role outside it: voice actor": "phase 3: 'Voice director · Voice actor' is one card, and 'Voice actor' is also a separate name in the audio map"
 };
 
 /* the card format: how many items each list has on every role */
@@ -21,6 +20,7 @@ var STRINGS = ["id", "f", "he", "en", "does", "when", "not", "k", "ic", "s", "ou
 var LISTS = ["std", "stdEn", "q", "qEn", "px", "proc", "pre", "nx"];   /* lists of strings */
 var PAIRS = { t: 2, wh: 2, enw: 2, tx: 2, cf: 3 };                     /* lists of tuples, and the tuple length */
 var OPTIONAL = ["alt", "ab", "abx"];
+var OPTIONAL_FLAGS = ["pers"];                                        /* 1 when present */
 
 var fails = 0, passes = 0, known = {}, seenKnown = {};
 function check(name, ok, info) {
@@ -68,6 +68,7 @@ R.forEach(function (r, i) {
   });
   Object.keys(COUNTS).forEach(function (k) { check(who + ": " + k + " has " + COUNTS[k] + " items", Array.isArray(r[k]) && r[k].length === COUNTS[k], r[k] && r[k].length); });
   OPTIONAL.forEach(function (k) { check(who + ": " + k + " is text when present", r[k] === undefined || typeof r[k] === "string"); });
+  OPTIONAL_FLAGS.forEach(function (k) { check(who + ": " + k + " is 1 when present", r[k] === undefined || r[k] === 1); });
   check(who + ": alt and ab are not empty when present", (r.alt === undefined || nonEmpty(r.alt)) && (r.ab === undefined || nonEmpty(r.ab)));
   check(who + ": id is lowercase letters and digits", /^[a-z0-9]+$/.test(r.id));
   check(who + ": family exists", !!FAMS[r.f], r.f);
@@ -78,7 +79,7 @@ R.forEach(function (r, i) {
   check(who + ": Hebrew and English standards match in number", r.std.length === r.stdEn.length);
   check(who + ": Hebrew and English questions match in number", r.q.length === r.qEn.length);
 });
-var expectedFields = STRINGS.concat(["exEn"], LISTS, Object.keys(PAIRS), OPTIONAL, ["__i"]);
+var expectedFields = STRINGS.concat(["exEn"], LISTS, Object.keys(PAIRS), OPTIONAL, OPTIONAL_FLAGS, ["__i"]);
 var extra = []; R.forEach(function (r) { Object.keys(r).forEach(function (k) { if (expectedFields.indexOf(k) < 0 && extra.indexOf(k) < 0) extra.push(k); }); });
 check("no role has a field the checks do not know", extra.length === 0, extra.join(","));
 
@@ -102,6 +103,52 @@ mentions.forEach(function (m) {
   if (heParts.indexOf(norm(m[0])) >= 0) check("Hebrew name in the atlas also listed as a role outside it: " + m[0], false);
 });
 check("names outside the atlas are not repeated", dups(mentions.map(function (m) { return norm(m[1]); })).length === 0);
+
+/* ---------- names: one way of writing capitals ----------
+   A capital only on the first word of each name ("Art director", "Director of photography"). Acronyms stay as
+   they are (UX, HR, 3D, AI), and so does "Socratic". The long form of an abbreviation (abx, "Data Protection
+   Officer") keeps its capitals, because they show where each letter comes from. */
+function caseProblems(name) {
+  var w = name.split(" "), bad = [];
+  if (!/^[A-Z0-9]/.test(w[0])) bad.push(w[0]);
+  w.slice(1).forEach(function (x) {
+    if (/^[a-z]/.test(x) || x === "&" || x === "Socratic") return;
+    if (x.length >= 2 && /^[A-Z0-9][A-Z0-9\/&.+-]*$/.test(x)) return;
+    bad.push(x);
+  });
+  return bad;
+}
+R.forEach(function (r) {
+  r.en.split(/\s*·\s*/).forEach(function (p) { check("role " + r.id + ": capital only on the first word: " + p, caseProblems(p).length === 0, caseProblems(p).join(",")); });
+  r.enw.forEach(function (w) {   /* the word-by-word list writes each word the way the name does */
+    var n = r.en.toLowerCase().indexOf(w[0].toLowerCase());
+    check("role " + r.id + ": word list writes '" + w[0] + "' the way the name does", n < 0 || r.en.indexOf(w[0]) >= 0);
+  });
+});
+mentions.forEach(function (m) { check("map name outside the atlas: capital only on the first word: " + m[1], caseProblems(m[1]).length === 0); });
+var texts = [];   /* every text in the data, except the long form of abbreviations */
+(function walk(x, key) {
+  if (typeof x === "string") { if (key !== "abx") texts.push(x); return; }
+  if (Array.isArray(x)) { x.forEach(function (y) { walk(y, key); }); return; }
+  if (x && typeof x === "object") Object.keys(x).forEach(function (k) { walk(x[k], k); });
+})([R, ctx.ALT, TEAMS, DOMAINS, ctx.WW, ctx.COMPARE, ctx.RTASK, ctx.LESSONS], "");
+R.forEach(function (r) {
+  r.en.split(/\s*·\s*/).filter(function (p) { return p.indexOf(" ") > 0; }).forEach(function (p) {
+    var low = p.toLowerCase(), odd = [];
+    texts.forEach(function (t) {
+      var tl = t.toLowerCase(), i = tl.indexOf(low);
+      for (; i >= 0; i = tl.indexOf(low, i + 1)) {
+        var seen = t.substr(i, p.length);
+        if (seen.slice(1) !== p.slice(1)) odd.push(seen);
+      }
+    });
+    check("role " + r.id + ": texts write '" + p + "' with the same capitals", odd.length === 0, odd.slice(0, 3).join(" | "));
+  });
+});
+
+/* ---------- prompt personas: a role you give the model, not a job title ---------- */
+keysAreRoles("PERSONA", Object.keys(ctx.PERSONA));
+R.forEach(function (r) { check("role " + r.id + ": marked a persona exactly when PERSONA lists it", (r.pers === 1) === !!ctx.PERSONA[r.id]); });
 
 /* ---------- cross-references ---------- */
 R.forEach(function (r) {
