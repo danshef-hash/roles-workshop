@@ -1954,14 +1954,34 @@
     p(i) || (i = "copy"), lt() && claude.use("sample").then(function(e) {
       u = e, "studio" === fe && w()
     }).catch(function() {});
-    var m = {
-      task: "",
-      a: ["", "", ""],
-      out: null
-    };
+
+    /* a fresh studio for a role or a team: its first task example is chosen, all its questions are asked */
+    function sf(t) {
+      var x = t && t.px && t.px.length ? t.px : [];
+      return {
+        task: x[0] || "",
+        tk: x.length ? 0 : null,
+        a: ["", "", ""],
+        ask: [!0, !0, !0],
+        v3: !1,
+        out: null
+      }
+    }
+
+    function sx() {   /* the task examples on screen: the role's, or the first role's in the team */
+      if ("one" === s) return p(i).px || [];
+      var e = TEAMS.filter(function(e) {
+        return e.id === r
+      })[0] || TEAMS[0];
+      return p(e.steps[0][0]).px || []
+    }
+    var m = sf("one" === s ? p(i) : null);
+    "team" === s && (m = sf({
+      px: sx()
+    }));
 
     function g(e, t) {
-      for (var a = G(e), n = m.a, s = e.qEn || [], i = e.q || [], r = null == m.out ? e.out : m.out, o = null != m.out && m.out !== e.out, c = [], l = [], h = [], u = [], p = 0; p < 3; p++)(n[p] || "").trim() ? (c.push("- " + s[p] + " " + n[p].trim()), l.push("- " + i[p] + " " + n[p].trim())) : (h.push(s[p]), u.push(i[p]));
+      for (var a = G(e), n = m.a, s = e.qEn || [], i = e.q || [], r = null == m.out ? e.out : m.out, o = null != m.out && m.out !== e.out, c = [], l = [], h = [], u = [], p = 0; p < 3; p++)(n[p] || "").trim() ? (c.push("- " + s[p] + " " + n[p].trim()), l.push("- " + i[p] + " " + n[p].trim())) : !1 !== m.ask[p] && s[p] && (h.push(s[p]), u.push(i[p]));
       var f = m.task.trim() || "___",
         g = [{
           k: "r",
@@ -1978,7 +1998,7 @@
         t: "Task: " + f
       }), g.push({
         k: "o",
-        t: "Deliver: " + (o ? r : e.outEn || r) + "."
+        t: "Deliver: " + (o ? r : e.outEn || r) + "." + (m.v3 ? " Give me 3 different versions." : "")
       }), h.length && g.push({
         k: "m",
         t: "Before you start, if you need any of these, ask me first: " + h.join(" ")
@@ -2001,7 +2021,7 @@
         t: "המשימה: " + f
       }), v.push({
         k: "o",
-        t: "התוצר: " + r + "."
+        t: "התוצר: " + r + "." + (m.v3 ? " תן לי 3 גרסאות שונות." : "")
       }), u.length && v.push({
         k: "m",
         t: "לפני שאתה מתחיל, אם חסר לך משהו מאלה, שאל אותי: " + u.join(" ")
@@ -2052,21 +2072,38 @@
       }).join("\n\n")
     }
 
+    function stTasks() {   /* step 2: the task, one of the examples, by tap */
+      var t = sx();
+      return '<div class="st-lab"><span class="n">2</span>המשימה<small>אחת מדוגמאות המשימה של ' + ("one" === s ? "התפקיד" : "הצוות") + '</small></div><div class="st-chips st-tasks">' + t.map(function(e, t) {
+        return '<button data-stx="' + t + '" aria-pressed="' + (m.tk === t) + '">' + a(e) + "</button>"
+      }).join("") + "</div>"
+    }
+
+    function stPicker() {   /* the role picker: every family, English names first */
+      return '<h2 id="sheetTitle" class="fs-h">בחירת תפקיד</h2>' + Object.keys(FAMS).map(function(e) {
+        return '<h3 class="stp-f">' + a(FAMS[e].n) + '</h3><div class="stp-l">' + ROLES.filter(function(t) {
+          return t.f === e
+        }).sort(byTier).map(function(e) {
+          return '<button class="stp-r" data-stpick="' + e.id + '" aria-pressed="' + (e.id === i) + '">' + stIcon(e) + '<span><b><bdi dir="ltr" lang="en">' + a(e.en.split("·")[0].trim()) + "</bdi></b><small>" + a(e.he) + "</small></span></button>"
+        }).join("") + "</div>"
+      }).join("")
+    }
+    ie.addEventListener("click", function(e) {
+      var t = e.target.closest && e.target.closest("[data-stpick]");
+      t && (i = t.dataset.stpick, c("srole", i), s = "one", c("smode", s), m = sf(p(i)), le(), w())
+    });
+
     function w() {
       var e = '<div class="st-sw"><button data-sm="one" aria-pressed="' + ("one" === s) + '">👤 תפקיד אחד</button><button data-sm="team" aria-pressed="' + ("team" === s) + '">👥 צוות</button></div>';
       if ("one" === s) {
         var t = p(i);
-        e += '<label class="st-lab" for="stRole"><span class="n">1</span>התפקיד</label><select class="st-sel" id="stRole">' + Object.keys(FAMS).map(function(e) {
-          return '<optgroup label="' + a(FAMS[e].n) + '">' + ROLES.filter(function(t) {
-            return t.f === e
-          }).sort(function(e, t) {
-            return (TIER[e.id] || 3) - (TIER[t.id] || 3)
-          }).map(function(e) {
-            return '<option value="' + e.id + '"' + (e.id === i ? " selected" : "") + ">" + e.ic + " " + a(e.he) + " (" + ["", "★★★", "★★", "★"][TIER[e.id] || 3] + ")</option>"
-          }).join("") + "</optgroup>"
-        }).join("") + "</select>", e += '<button class="st-role" data-open="' + t.id + '">' + stIcon(t) + "<span><b>" + a(t.he) + ' <i dir="ltr" lang="en">' + a(t.en.split("·")[0].trim()) + "</i></b><small>" + a(t.does) + "</small></span><em>‹</em></button>", e += '<label class="st-lab" for="stTask"><span class="n">2</span>המשימה</label><textarea class="st-in" id="stTask" rows="2" placeholder="למשל: ' + a(t.px ? t.px[0] : "כותרת לסדנה") + '">' + a(m.task) + "</textarea>", e += '<div class="st-lab"><span class="n">3</span>מה שהוא היה שואל אתכם<small>לא חובה. מה שתשאירו ריק, הוא יתבקש לשאול עליו</small></div>' + (t.q || []).map(function(e, t) {
+        e += '<div class="st-lab"><span class="n">1</span>התפקיד</div><button class="st-role st-pick" data-stpick-open aria-haspopup="dialog">' + stIcon(t) + '<span><b><bdi dir="ltr" lang="en">' + a(t.en.split("·")[0].trim()) + "</bdi></b><small>" + a(t.he) + " · " + a(t.does) + "</small></span><em>החלפה</em></button>", e += stTasks(), e += '<div class="st-lab"><span class="n">3</span>מה הוא ישאל אתכם קודם<small>מה שדולק, הוא יתבקש לשאול לפני שהוא מתחיל</small></div><div class="st-asks">' + (t.q || []).map(function(e, t) {
+          return '<button data-stq="' + t + '" aria-pressed="' + (!1 !== m.ask[t]) + '"><i aria-hidden="true"></i>' + a(e) + "</button>"
+        }).join("") + "</div>", e += '<div class="st-lab"><span class="n">4</span>מה לבקש ממנו</div><div class="st-chips"><button data-sto="1" aria-pressed="' + !m.v3 + '">' + a(t.out) + '</button><button data-sto="3" aria-pressed="' + !!m.v3 + '">3 גרסאות שונות</button></div>', e += '<details class="st-own"' + (null == m.tk || m.a.some(function(e) {
+          return (e || "").trim()
+        }) || null != m.out ? " open" : "") + '><summary>לכתוב בעצמי (לא חובה)</summary><label class="st-lab" for="stTask">משימה משלי</label><textarea class="st-in" id="stTask" rows="2" placeholder="תארו את המשימה">' + a(null == m.tk ? m.task : "") + '</textarea><div class="st-lab">תשובות לשאלות שלו<small>תשובה שתכתבו נכנסת לפרומפט במקום השאלה</small></div>' + (t.q || []).map(function(e, t) {
           return '<input class="st-in st-a" data-a="' + t + '" placeholder="' + a(e) + '" value="' + a(m.a[t]) + '">'
-        }).join(""), e += '<label class="st-lab" for="stOut"><span class="n">4</span>מה לבקש ממנו</label><input class="st-in" id="stOut" value="' + a(null == m.out ? t.out : m.out) + '">'
+        }).join("") + '<label class="st-lab" for="stOut">תוצר אחר</label><input class="st-in" id="stOut" value="' + a(null == m.out ? t.out : m.out) + '"></details>'
       } else {
         var o = TEAMS.filter(function(e) {
           return e.id === r
@@ -2076,7 +2113,7 @@
         }).join("") + "</div>", e += '<div class="st-flow"><p class="st-use">מתאים ל: ' + a(o.use) + '</p><div class="st-steps">' + o.steps.map(function(e, t) {
           var n = p(e[0]);
           return (t ? '<span class="st-ar">↓</span>' : "") + '<button class="st-step" data-open="' + n.id + '">' + stIcon(n) + "<span><b>" + (t + 1) + ". " + a(n.he) + "</b><small>" + a(e[1]) + "</small></span></button>"
-        }).join("") + '</div><p class="st-tip">💡 ' + a(o.tip) + "</p></div>", e += '<label class="st-lab" for="stTask"><span class="n">2</span>המשימה</label><textarea class="st-in" id="stTask" rows="2" placeholder="תארו את המשימה">' + a(m.task) + "</textarea>"
+        }).join("") + '</div><p class="st-tip">💡 ' + a(o.tip) + "</p></div>", e += stTasks(), e += '<details class="st-own"' + (null == m.tk ? " open" : "") + '><summary>לכתוב משימה בעצמי (לא חובה)</summary><textarea class="st-in" id="stTask" rows="2" aria-label="משימה משלי" placeholder="תארו את המשימה">' + a(null == m.tk ? m.task : "") + "</textarea></details>"
       }
       e += '<div class="st-row"><span class="st-lab" style="margin:0">שפת התשובה</span><div class="st-mini"><button data-lang="he" aria-pressed="' + ("he" === d) + '">עברית</button><button data-lang="en" aria-pressed="' + ("en" === d) + '">English</button></div></div>', e += '<div id="stBuilt"></div>', n.innerHTML = e + '<div id="stRes" aria-live="polite"></div><div id="stLib"></div>', y(), k()
     }
@@ -2110,13 +2147,23 @@
       }).join("") : n.innerHTML = '<div class="st-libh"><b>📚 הספרייה שלי</b></div><p class="rhint">כאן יישמרו הפרומפטים ששמרתם, לפי תפקיד או צוות. לחיצה טוענת אותם חזרה לסטודיו.</p>'
     }
     n.addEventListener("input", function(t) {
-      "stTask" === t.target.id ? (m.task = t.target.value, y(), e(".st-run", n)) : t.target.classList.contains("st-a") ? (m.a[+t.target.dataset.a] = t.target.value, y()) : "stOut" === t.target.id && (m.out = t.target.value, y())
+      "stTask" === t.target.id ? (m.task = t.target.value, m.tk = null, t.target.value.trim() || (m.tk = 0, m.task = sx()[0] || ""), Array.prototype.forEach.call(n.querySelectorAll("[data-stx]"), function(e) {
+        e.setAttribute("aria-pressed", String(+e.dataset.stx === m.tk))
+      }), y(), e(".st-run", n)) : t.target.classList.contains("st-a") ? (m.a[+t.target.dataset.a] = t.target.value, y()) : "stOut" === t.target.id && (m.out = t.target.value, y())
     }), n.addEventListener("change", function(e) {
-      "stRole" === e.target.id && (i = e.target.value, c("srole", i), m.a = ["", "", ""], m.out = null, w())
+      "stRole" === e.target.id && (i = e.target.value, c("srole", i), m = sf(p(i)), w())
     }), n.addEventListener("click", function(a) {
       var p;
-      if (p = a.target.closest("[data-sm]")) return s = p.dataset.sm, c("smode", s), void w();
-      if (p = a.target.closest("[data-team]")) return r = p.dataset.team, c("steam", r), void w();
+      if (p = a.target.closest("[data-sm]")) return s = p.dataset.sm, c("smode", s), m = sf({
+        px: sx()
+      }), void w();
+      if (p = a.target.closest("[data-team]")) return r = p.dataset.team, c("steam", r), m = sf({
+        px: sx()
+      }), void w();
+      if (a.target.closest("[data-stpick-open]")) return void de("stpick", stPicker());
+      if (p = a.target.closest("[data-stx]")) return m.tk = +p.dataset.stx, m.task = sx()[m.tk] || "", void w();
+      if (p = a.target.closest("[data-stq]")) return m.ask[+p.dataset.stq] = !1 === m.ask[+p.dataset.stq], void w();
+      if (p = a.target.closest("[data-sto]")) return m.v3 = "3" === p.dataset.sto, void w();
       if (p = a.target.closest("[data-lang]")) return d = p.dataset.lang, t("[data-lang]", n).forEach(function(e) {
         e.setAttribute("aria-pressed", e === p ? "true" : "false")
       }), void y();
@@ -2165,6 +2212,8 @@
             ref: "one" === s ? i : r,
             task: m.task,
             a: m.a.slice(),
+            ask: m.ask.slice(),
+            v3: m.v3,
             out: m.out,
             lang: d,
             t: Date.now()
@@ -2173,7 +2222,10 @@
         if (p = a.target.closest("[data-load]")) {
           var v = o("lib", [])[+p.dataset.load];
           if (!v) return;
-          return "one" == (s = "team" === v.kind ? "team" : "one") ? i = v.ref : r = v.ref, m.task = v.task || "", m.a = (v.a || ["", "", ""]).slice(), m.out = null == v.out ? null : v.out, d = v.lang || "he", w(), void window.scrollTo(0, 0)
+          "one" == (s = "team" === v.kind ? "team" : "one") ? i = v.ref : r = v.ref, m = sf({
+            px: sx()
+          }), m.task = v.task || "", m.tk = sx().indexOf(m.task), m.tk < 0 && (m.tk = null), m.a = (v.a || ["", "", ""]).slice(), m.ask = Array.isArray(v.ask) ? v.ask.slice() : [!0, !0, !0], m.v3 = !!v.v3, m.out = null == v.out ? null : v.out, d = v.lang || "he", w();
+          return void window.scrollTo(0, 0)
         }
         if (p = a.target.closest("[data-del]")) {
           var b = o("lib", []);
@@ -2183,11 +2235,7 @@
     }), document.addEventListener("syncload", function() {
       "studio" === fe && k()
     }), window.openStudio = function(e) {
-      i = e, c("srole", e), s = "one", m = {
-        task: "",
-        a: ["", "", ""],
-        out: null
-      }, w(), me("studio")
+      i = e, c("srole", e), s = "one", m = sf(p(e)), w(), me("studio")
     }, w()
   }(),
   function() {
