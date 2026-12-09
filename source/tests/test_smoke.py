@@ -17,7 +17,7 @@ Run from the repository root (needs: pip install playwright, and a Chrome or Chr
     python3 source/tests/test_smoke.py [site folder] --make-fixture source/tests/fixtures/progress-YYYY-MM-DD.json
         plays the tour on a fixed past date and saves the progress it leaves, as a fixture for later versions.
 Set CHROME_PATH to use an installed Chrome."""
-import asyncio, datetime, glob, json, os, socket, subprocess, sys, time
+import asyncio, datetime, glob, json, os, re, socket, subprocess, sys, time
 from playwright.async_api import async_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,6 +27,12 @@ SITE = os.path.abspath(ARGS[0]) if ARGS and os.path.isdir(ARGS[0]) else REPO
 MAKE = sys.argv[sys.argv.index("--make-fixture") + 1] if "--make-fixture" in sys.argv else None
 W, H = 390, 844
 FAILS, PASSES = [], [0]
+README = open(os.path.join(REPO, "README.md"), encoding="utf8").read()
+
+
+def readme_number(pattern):
+    m = re.search(pattern, README)
+    return int(m.group(1)) if m else None
 
 # Every key the app keeps under "ra:". Values are JSON unless the key is in TEXT_KEYS (the guard's RAW list).
 KNOWN_KEYS = {
@@ -366,6 +372,8 @@ async def tour(t, skip=()):
         check("foundations: opens", await t.visible("#lrn"))
         lessons = await pg.locator("#lrn [data-ls]").count()
         check("foundations: lists its lessons", lessons > 0, f"{lessons} lessons")
+        said = readme_number(r"\((\d+) שיעורים")
+        check("README: the number of foundation lessons is right", said == lessons, f"README {said}, app {lessons}")
         for i in range(lessons):
             if not await t.visible(f'#lrn [data-ls="{i}"]'):
                 await t.tap("#lrn .lr-back")
@@ -381,6 +389,8 @@ async def tour(t, skip=()):
         await t.tap("#htEntry")
         n = await pg.locator("#lrn [data-h]").count()
         check("hats map: lists its areas", n > 0, f"{n} areas")
+        said = readme_number(r"ל-(\d+) תחומים")
+        check("README: the number of hat areas is right", said == n, f"README {said}, app {n}")
         for i in range(n):
             if not await t.visible("#lrn [data-h]"):
                 await t.tap("#lrn .lr-back")
