@@ -16,7 +16,7 @@ DIST = os.path.join(ROOT, "dist")
 
 # Bump on every release that changes a published file (index.html, sw.js or the manifest). The phone downloads the
 # new version only when this value changes. Format: roles-YYYY-MM-DD plus a letter for more releases on the same day.
-VERSION = "roles-2026-12-09c"
+VERSION = "roles-2026-12-09d"
 
 # Each {{slot}} in shell.html is filled with these files, joined in this order. The order matters: the files run as
 # one script per slot, top to bottom, and later files use what earlier ones define.
@@ -24,7 +24,7 @@ SLOTS = {
     "guard": ["guard.js"],              # first script in <head>: wraps localStorage before anything else runs
     "guard_css": ["guard.css"],         # the banner the guard shows when saving fails or progress was restored
     "dark_boot": ["dark-boot.js"],      # dark theme only, set before the first paint
-    "style": ["@fonts", "style.css"],   # @fonts = the @font-face rules built from FONTS below
+    "style": ["@fonts", "style.css", "levels.css"],   # @fonts = the @font-face rules built from FONTS below
     "gym_css": ["gym.css"],             # English arena
     "dark_css": ["dark.css"],           # dark palette (the only theme)
     "learn_css": ["learn.css"],         # foundations and hats map
@@ -43,6 +43,7 @@ SLOTS = {
         "data_roles_more2.js",  # +7 roles and +4 teams
         "data_link.js",         # links each role to its work steps and map domain
         "data_words.js",        # WW and DL: word and sentence exercises
+        "mastery.js",           # MASTERY: one level per role (new, recognises, recalls in English, uses), from saved progress
         "app.js",               # the app: home, bank, find, studio, practice, role card, daily review
     ],
     "gym": ["gym.js"],                  # English arena

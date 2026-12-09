@@ -24,6 +24,9 @@ jobs:
       - name: Content checks (every source file compiles, every role, name, reference and number)
         run: node source/tests/test_data.js
 
+      - name: Mastery level checks
+        run: node source/tests/test_mastery.js
+
       - name: Build from source
         run: python source/build.py
 

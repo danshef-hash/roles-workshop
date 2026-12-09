@@ -114,7 +114,8 @@
     if (f) return f;
     var e = o("srs", {}),
       t = d(),
-      a = {};
+      a = {},
+      lvs = MASTERY.all();
     return ROLES.forEach(function(n) {
       var s = n.k ? ["a", "b", "c"] : ["a", "b"],
         i = 0,
@@ -133,7 +134,8 @@
         l = isLearned(n.id);
       l && (d = Math.max(d, 3)), a[n.id] = {
         s: d,
-        st: l || d >= 4 ? "l" : r ? "m" : "u",
+        lv: lvs[n.id],
+        st: MASTERY.LV[lvs[n.id]].k,
         due: o,
         next: c
       }
@@ -146,7 +148,7 @@
       d: 0,
       ids: []
     }, e
-  } ["srschange", "learnedchange", "syncload"].forEach(function(e) {
+  } ["srschange", "learnedchange", "syncload", "mxchange", "gxend", "masterychange"].forEach(function(e) {
     document.addEventListener(e, function() {
       f = null
     }, !0)
@@ -229,9 +231,10 @@
     return t ? (t.he || 0) + (t.en || 0) + .6 * (t.slow || 0) + .4 * (t.lap || 0) : 0
   }
   var T = {
-    l: "זוהר",
-    m: "בדרך",
-    u: "עוד לא"
+    x: "משתמש",
+    l: "שולף באנגלית",
+    m: "מזהה",
+    u: "חדש"
   };
 
   function O(e, t) {
@@ -239,7 +242,7 @@
   }
 
   function j(e) {
-    var t = e.s >= 4 ? "חזק בזיכרון" : e.s >= 2 ? "מתחזק" : e.s >= 1 ? "בתחילת הדרך" : "עוד לא בחזרות",
+    var t = T[e.st],
       a = e.due ? "מחכה לחזרה היום" : null != e.next && e.next > 0 ? "חזרה בעוד " + (1 === e.next ? "יום" : e.next + " ימים") : "";
     return t + (a ? ". " + a : "")
   }
@@ -283,7 +286,7 @@
   function z(e, t, a, n) {
     var s = n ? ' opacity=".32"' : "",
       i = '<g class="st st-' + a.st + '"' + s + ">";
-    return "l" === a.st ? i += '<circle cx="' + e + '" cy="' + t + '" r="7" class="st-glow"/><circle cx="' + e + '" cy="' + t + '" r="4.3" class="st-core"/>' : "m" === a.st ? i += '<circle cx="' + e + '" cy="' + t + '" r="3.5" class="st-core"/>' : i += '<circle cx="' + e + '" cy="' + t + '" r="2.5" class="st-core"/>', a.due && (i += '<circle cx="' + e + '" cy="' + t + '" r="8.6" class="st-due"/>'), i + "</g>"
+    return "x" === a.st ? i += '<circle cx="' + e + '" cy="' + t + '" r="8.2" class="st-glow"/><circle cx="' + e + '" cy="' + t + '" r="6.4" class="st-ring"/><circle cx="' + e + '" cy="' + t + '" r="4.6" class="st-core"/>' : "l" === a.st ? i += '<circle cx="' + e + '" cy="' + t + '" r="7" class="st-glow"/><circle cx="' + e + '" cy="' + t + '" r="4.3" class="st-core"/>' : "m" === a.st ? i += '<circle cx="' + e + '" cy="' + t + '" r="3.5" class="st-core"/>' : i += '<circle cx="' + e + '" cy="' + t + '" r="2.5" class="st-core"/>', a.due && (i += '<circle cx="' + e + '" cy="' + t + '" r="8.6" class="st-due"/>'), i + "</g>"
   }
 
   function F(e) {
@@ -293,8 +296,8 @@
         return t.f === e
       });
     return '<h2 id="sheetTitle" class="fs-h">' + a(t.n) + '</h2><p class="fs-sub">' + s.filter(function(e) {
-      return "l" === n[e.id].st
-    }).length + " מתוך " + s.length + ' זוהרים</p><div class="fs-list">' + s.map(function(e) {
+      return n[e.id].lv >= 2
+    }).length + " מתוך " + s.length + ' שולפים באנגלית</p><div class="fs-list">' + s.map(function(e) {
       var t = n[e.id];
       return '<button class="fs-row" data-open="' + e.id + '">' + O(t) + '<span class="fs-t"><b>' + a(e.he) + '</b><small dir="ltr" lang="en">' + a(e.en.split("·")[0].trim()) + '</small></span><span class="fs-m">' + j(t) + "</span></button>"
     }).join("") + "</div>"
@@ -646,9 +649,11 @@
       }).join("") + '</div><div class="dm-tip" hidden></div></div>'
     }).join("") + "</div>") + '<div class="dm-key"><span>' + O({
       st: "l"
-    }) + "למדתי</span><span>" + O({
+    }) + "שולף</span><span>" + O({
+      st: "m"
+    }) + "מזהה</span><span>" + O({
       st: "u"
-    }) + 'עוד לא</span><span><i class="k2" aria-hidden="true">?</i>בלי כרטיס בסדנה</span></div>'
+    }) + 'חדש</span><span><i class="k2" aria-hidden="true">?</i>בלי כרטיס בסדנה</span></div>'
   }
 
   function qe(e) {
@@ -781,11 +786,11 @@
               r > 150 || (n += z(s[0].toFixed(1), s[1].toFixed(1), t[a], r > 110))
             }
           });
-          var r = .1 + .05 * t[e.id].s;
+          var r = .1 + .08 * t[e.id].lv;
           return '<svg class="cov-svg" viewBox="0 0 260 172" aria-hidden="true">' + n + '<circle cx="130" cy="86" r="40" class="st-glow" style="opacity:' + r.toFixed(2) + '"/></svg>'
         }(t) + '<span class="cov-star" aria-hidden="true">' + t.ic + '</span></div><h2 class="hero-name">' + a(t.he) + "</h2>" + (t.anc ? '<p class="hero-anc">' + a(t.anc) + "</p>" : "") + '<p class="hero-en"><span class="nm" lang="en">' + a(h) + "</span>" + Z(h) + abTag(t) + "</p>" + (t.en.indexOf("·") > 0 ? '<p class="ralt" lang="en" dir="ltr">' + a(t.en.split("·").slice(1).join(", ").trim()) + "</p>" : "") + '<p><span class="hero-use" lang="en">You are ' + c + " <b>" + a(r) + "</b>" + Z("You are " + c + " " + r, "sm") + "</span></p>" + function(e) {
-          for (var t = '<p class="mem" aria-label="חוזק בזיכרון: ' + e.s + " מתוך 5. " + j(e) + '"><span class="mem-d" aria-hidden="true">', a = 1; a <= 5; a++) t += "<i" + (a <= e.s ? ' class="f"' : "") + "></i>";
-          return t + "</span><span>" + j(e) + "</span></p>"
+          for (var n = '<div class="mlv" aria-label="רמה: ' + T[e.st] + '"><div class="mlv-steps" aria-hidden="true">', s = 1; s <= 3; s++) n += '<span class="mlv-s' + (s <= e.lv ? " on" : "") + '"><i></i>' + MASTERY.LV[s].n + "</span>";
+          return n + '</div><p class="mlv-next">' + a(MASTERY.next(t.id)) + "</p>" + (e.due ? '<p class="mlv-due">מחכה לחזרה היום</p>' : "") + "</div>"
         }(m()[t.id]);
         t.enw && t.enw.length && (u += '<div class="cv-words" aria-label="השם באנגלית, מילה במילה">' + t.enw.map(function(e) {
           return '<span class="cv-w"><b dir="ltr" lang="en">' + a(e[0]) + "</b><i>" + a(e[1]) + "</i></span>"
@@ -1225,7 +1230,7 @@
               return '<button class="rm-ic' + (inFocus(e) ? "" : " off") + (1 === tierOf(e) ? " core" : "") + " m-" + m()[e.id].st + (m()[e.id].due ? " due" : "") + '" data-r="' + e.id + '" aria-label="' + a(e.he) + ", " + T[m()[e.id].st] + '">' + e.ic + "</button>"
             }).join("") + "</div>"
           }).join("") + "</div>"
-        }), e += '<div class="legend"><span><i class="rm-k m-l"></i>זוהר: למדתי</span><span><i class="rm-k due"></i>לחזרה היום</span><span><i class="rm-k core"></i>★★★ ליבה</span><span>מעומעם: מחוץ למיקוד</span></div>', n.innerHTML = e
+        }), e += '<div class="legend"><span><i class="rm-k m-l"></i>שולף באנגלית</span><span><i class="rm-k due"></i>לחזרה היום</span><span><i class="rm-k core"></i>★★★ ליבה</span><span>מעומעם: מחוץ למיקוד</span></div>', n.innerHTML = e
       }
       n.addEventListener("click", function(r) {
         var o = r.target.closest("[data-st]"),
@@ -1399,8 +1404,8 @@
             }), e
           }(),
           n = Math.max(1, Math.max.apply(null, a)),
-          i = ROLES.filter(roleKnown).length;
-        t.innerHTML = '<div class="srs-top"><div><b>' + e.due + "</b><span>לחזרה היום</span></div><div><b>" + e.nw + "</b><span>כרטיסים חדשים</span></div><div><b>" + i + "/" + ROLES.length + '</b><span>תפקידים שאתם זוכרים</span></div></div><div class="srs-boxes">' + a.map(function(e, t) {
+          i = MASTERY.recalled();
+        t.innerHTML = '<div class="srs-top"><div><b>' + e.due + "</b><span>לחזרה היום</span></div><div><b>" + e.nw + "</b><span>כרטיסים חדשים</span></div><div><b>" + i + "/" + ROLES.length + '</b><span>שולפים באנגלית</span></div></div><div class="srs-boxes">' + a.map(function(e, t) {
           return '<div><i style="height:' + (8 + e / n * 46) + 'px"></i><b>' + e + "</b><span>קופסה " + (t + 1) + "</span></div>"
         }).join("") + '</div><div id="bstPanel">' + (window.bstPanelHTML ? window.bstPanelHTML() : "") + '</div><p class="srs-note">לכל תפקיד שלושה כרטיסים, לפי הסדר: מי עושה את זה, מתי בוחרים בו, והדקות שעושה את ההבדל. כל "ידעתי" מעביר קופסה, והמרווח גדל: יום, 3 ימים, שבוע, שבועיים, חודש. החדשים מגיעים לפי המיקוד, קודם ★★★.</p>' + (e.due + e.nw ? '<button class="go srs-start">התחילו את החזרה של היום (' + (e.due + e.nw) + ")</button>" : '<div class="plain"><span class="t">סיימתם להיום</span>אין כרטיסים שמחכים. חזרו מחר.</div><button class="abtn srs-more">אני רוצה עוד 5 כרטיסים חדשים</button>')
       }
@@ -1787,10 +1792,10 @@
         j = 0,
         C = 0;
       ROLES.forEach(function(e) {
-        "l" === q[e.id].st && j++, q[e.id].due && C++
+        q[e.id].lv >= 2 && j++, q[e.id].due && C++
       });
       var R = v ? '<button class="go sky-go" data-go="prac" data-pm="srs"><span>להתחיל את החזרה של היום</span><b>' + v + "</b></button>" : L ? W ? '<p class="sky-done">סיימתם את היום. השמיים יחכו לכם מחר.</p>' + (M().length ? '<button class="abtn sky-more" data-boost="tip">' + M().length + ' שמות מחכים לבדיקה. שתי דקות של "על קצה הלשון"</button>' : '<button class="abtn sky-more" data-gx>בא לכם עוד? סבב מעורב של עשרה סיבובים</button>') : '<button class="go sky-go" data-go="prac" data-pm="terms"><span>חמש מילים מקצועיות</span></button>' : (window.__JR ? __JR.hero() : '<button class="go sky-go" data-open="' + b.id + '"><span>לפתוח את תפקיד היום: ' + a(b.he) + "</span></button>");
-      A += '<section class="sky-hero"><p class="date">יום ' + s[E.getDay()] + ", " + E.getDate() + " " + i[E.getMonth()] + '</p><h2 class="sky-h">השמיים שלך</h2><p class="sky-lead"><b>' + j + " מתוך " + ROLES.length + "</b> תפקידים כבר זוהרים." + (C ? " <b>" + C + "</b> מחכים לחזרה היום." : "") + "</p>" + function(e) {
+      A += '<section class="sky-hero"><p class="date">יום ' + s[E.getDay()] + ", " + E.getDate() + " " + i[E.getMonth()] + '</p><h2 class="sky-h">השמיים שלך</h2><p class="sky-main"><b>' + j + '</b><span>מתוך ' + ROLES.length + ' תפקידים<br>שאני שולף באנגלית</span></p>' + (C ? '<p class="sky-lead"><b>' + C + "</b> מחכים לחזרה היום.</p>" : "") + function(e) {
         var t = '<svg class="sky" viewBox="0 0 330 304" role="group" aria-label="השמיים שלך: כל ' + ROLES.length + ' התפקידים לפי משפחה">';
         return H.E.forEach(function(e) {
           var a = H.P[e[0]],
@@ -1807,12 +1812,14 @@
           t += '<g class="sky-fam" data-skyfam="' + e.f + '" role="button" tabindex="0" aria-label="' + a(n.n) + ': רשימת התפקידים"><rect x="' + (e.x - 48) + '" y="' + (e.y - 13) + '" width="96" height="20" rx="10"/><text x="' + e.x + '" y="' + e.y + '">' + a(n.n.split(",")[0]) + "</text></g>"
         }), t + "</svg>"
       }(q) + '<div class="sky-key" aria-hidden="true"><span>' + O({
+        st: "x"
+      }) + "משתמש</span><span>" + O({
         st: "l"
-      }) + "למדתי</span><span>" + O({
+      }) + "שולף</span><span>" + O({
         st: "m"
-      }) + "בדרך</span><span>" + O({
+      }) + "מזהה</span><span>" + O({
         st: "u"
-      }) + "עוד לא</span><span>" + O({
+      }) + "חדש</span><span>" + O({
         st: "m",
         due: 1
       }) + "לחזרה היום</span></div>" + R + "</section>", A += '<section class="today"><h2 class="today-h">לוח היום</h2>';
@@ -1832,11 +1839,16 @@
         var n = !!F[e.id];
         return '<button class="ls-row' + (n ? " done" : "") + (U && U.id === e.id ? " next" : "") + '" data-lesson="' + t + '"><span class="ls-ic" aria-hidden="true">' + (n ? "✓" : e.i) + '</span><span class="ls-t">' + a(e.t) + "</span>" + ht + "</button>"
       }).join("") + "</div></section>";
-      var N = c.filter(function(e) {
-          return isLearned(e.id)
-        }).length,
-        G = c.filter(roleKnown).length;
-      A += '<section class="blk"><div class="blk-h"><h3>איפה אתם עומדים</h3><button data-focus-open>מיקוד: ' + a(he()) + "</button></div>" + (window.__JR ? g("במסע התפקידים (כל המפה)", __JR.count(), ROLES.length, "act") : "") + g("סימנתי שלמדתי", N, c.length, "star") + g("זוכרים בחזרה היומית", G, c.length, "star-s") + g("מילים מקצועיות שאני מכיר", x, k, "act") + "</section>";
+      var lc = [0, 0, 0, 0];
+      ROLES.forEach(function(e) {
+        lc[q[e.id].lv]++
+      });
+      A += '<section class="blk lvls"><div class="blk-h"><h3>הרמות שלי</h3><button data-focus-open>מיקוד: ' + a(he()) + "</button></div>" + [3, 2, 1, 0].map(function(e) {
+        var t = MASTERY.LV[e];
+        return '<div class="prow lv-' + t.k + '"><span>' + O({
+          st: t.k
+        }) + t.n + "<small>" + a(t.d) + "</small></span><b>" + lc[e] + " מתוך " + ROLES.length + '</b><i><u style="width:' + Math.round(lc[e] / ROLES.length * 100) + '%"></u></i></div>'
+      }).join("") + "</section>";
       var _ = null;
       try {
         _ = p(localStorage.getItem("ra:last"))

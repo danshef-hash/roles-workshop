@@ -221,8 +221,10 @@ async def tour(t, skip=()):
 
     async def home():
         await t.tap('nav.ap-tabs button[data-tab="home"]')
+        await levels_on_home(t, "home")
         await t.tap("[data-skyfam]")
         check("home: a family in the sky opens its list", await t.visible("#sheet") and await pg.locator("#sheet [data-open]").count() > 0)
+        check("home: the family list counts who recalls the English name", "שולפים באנגלית" in await t.text("#sheet .fs-sub"), await t.text("#sheet .fs-sub"))
         await t.tap("#sheet [data-open]")
         check("home: a role in that list opens its card", await t.visible("#rview"))
         await t.close_all()
@@ -258,6 +260,9 @@ async def tour(t, skip=()):
         check("card: opens from the bank", await t.visible("#rview"))
         if await t.visible("[data-coach]"):
             await t.tap("[data-coach]")
+        steps = await pg.locator("#rview .mlv-steps .mlv-s").count()
+        nxt = await t.text("#rview .mlv-next")
+        check("card: shows the three level steps and the next step", steps == 3 and len(nxt) > 20, f"{steps} steps, next: {nxt[:60]}")
         segs = await pg.locator("#rview .rv-seg > *").count()
         who0, seen = await t.text("#rview .rv-who"), set()
         for _ in range(segs - 1):
@@ -425,6 +430,17 @@ async def tour(t, skip=()):
         await t.section(name, fn)
 
 
+async def levels_on_home(t, where):
+    """the main number and the four levels on home agree with MASTERY"""
+    pg = t.pg
+    want = await pg.evaluate("() => [MASTERY.recalled(), MASTERY.counts()]")
+    main = await t.text(".sky-main b")
+    check(f"{where}: the main number is the roles recalled in English", main == str(want[0]) and "שולף באנגלית" in await t.text(".sky-main"), f"shows {main}, MASTERY {want[0]}")
+    rows = await pg.evaluate("() => [...document.querySelectorAll('.lvls .prow b')].map(b => parseInt(b.textContent))")
+    check(f"{where}: four levels, from 'uses' down to 'new', adding up to every role", rows == [want[1][3], want[1][2], want[1][1], want[1][0]] and sum(rows) == await pg.evaluate("ROLES.length"), f"{rows} / {want[1]}")
+    return want
+
+
 def keeps(old, new, path=""):
     """everything saved before is still there: object keys stay, lists do not get shorter (values may change)"""
     if isinstance(old, dict):
@@ -495,6 +511,8 @@ async def main():
                     seed = json.load(f)["keys"]
                 ctx, pg, t = await new_page(b, base, seed=seed)
                 check(f"{name}: the welcome card does not show again", await pg.locator("[data-welcome]").count() == 0)
+                lv = await levels_on_home(t, name)
+                check(f"{name}: levels come from the saved progress", lv[1][1] + lv[1][2] + lv[1][3] > 0, str(lv[1]))
                 learned = json.loads(seed.get("ra:learned", "{}"))
                 if learned:
                     rid = sorted(learned)[0]

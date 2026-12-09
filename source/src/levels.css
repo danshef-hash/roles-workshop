@@ -1,0 +1,133 @@
+/* Mastery levels (phase 2): u new, m recognises, l recalls the English name, x uses it. Built only from the app's
+   existing colour tokens. */
+
+/* the small dot next to a role */
+.sd-x {
+  background: var(--star);
+  border: 1px solid var(--star-s);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.6px var(--star)
+}
+.sd-x.due {
+  outline-offset: 4.5px
+}
+.dm-key i.sd-m {
+  background: color-mix(in srgb, var(--star) 45%, var(--surface));
+  border: 1px solid var(--star-s)
+}
+
+/* stars in the sky */
+.st-x .st-core {
+  fill: var(--star);
+  stroke: var(--star-s);
+  stroke-width: 1
+}
+.st-ring {
+  fill: none;
+  stroke: var(--star);
+  stroke-width: 1.3
+}
+
+/* the map of roles in "find" */
+.rm-ic.m-x {
+  box-shadow: 0 0 0 2px var(--star), 0 0 0 4px var(--surface), 0 0 0 6px var(--star)
+}
+.rm-k.m-x {
+  box-shadow: 0 0 0 2px var(--star), 0 0 0 3.5px var(--surface), 0 0 0 5px var(--star)
+}
+
+/* home: the main number */
+.sky-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 0
+}
+.sky-main b {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 64px;
+  line-height: .9;
+  color: var(--star);
+  font-variant-numeric: tabular-nums
+}
+.sky-main span {
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--text);
+  font-weight: 600
+}
+
+/* home: the four levels */
+.lvls .prow span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-weight: 600
+}
+.lvls .prow span small {
+  flex-basis: 100%;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--muted);
+  padding-inline-start: 17px
+}
+.lvls .prow i u {
+  background: var(--star)
+}
+.lvls .lv-m i u {
+  background: color-mix(in srgb, var(--star) 50%, var(--surface-2))
+}
+.lvls .lv-u i u {
+  background: color-mix(in srgb, var(--ink) 30%, transparent)
+}
+
+/* the role card: level steps and the next step */
+.mlv {
+  margin: 14px 0 0;
+  text-align: center
+}
+.mlv-steps {
+  display: flex;
+  justify-content: center;
+  gap: 6px
+}
+.mlv-s {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted)
+}
+.mlv-s i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.4px solid var(--star-s);
+  box-sizing: border-box
+}
+.mlv-s.on {
+  color: var(--star-t);
+  border-color: var(--star-s);
+  background: var(--star-soft)
+}
+.mlv-s.on i {
+  background: var(--star)
+}
+.mlv-next {
+  margin: 8px auto 0;
+  max-width: 34ch;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted)
+}
+.mlv-due {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--act)
+}
