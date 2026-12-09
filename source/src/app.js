@@ -640,9 +640,9 @@
         var r = t + ":" + s + ":" + i;
         if ("string" == typeof n) {
           var o = p(n);
-          return o ? o.id === e.id ? '<span class="dm-n me">' + O(m()[o.id]) + "<span>" + a(o.he) + "</span><em>הכרטיס הזה</em></span>" : '<button class="dm-n" data-dn="' + r + '" aria-expanded="false" aria-label="' + a(o.he) + ", " + T[m()[o.id].st] + '">' + O(m()[o.id]) + "<span>" + a(o.he) + "</span></button>" : ""
+          return o ? o.id === e.id ? '<span class="dm-n me">' + O(m()[o.id]) + "<span>" + a(o.he) + "</span><em>הכרטיס הזה</em></span>" : '<button class="dm-n" data-dn="' + r + '" aria-expanded="false" aria-label="' + a(o.en.split("·")[0].trim()) + ", " + a(o.he) + ", " + T[m()[o.id].st] + '">' + O(m()[o.id]) + "<span>" + a(o.he) + "</span></button>" : ""
         }
-        return '<button class="dm-n ext" data-dn="' + r + '" aria-expanded="false"><span>' + a(n[0]) + '</span><i class="dm-q" aria-hidden="true">?</i></button>'
+        return '<button class="dm-n ext" data-dn="' + r + '" aria-expanded="false" aria-label="' + a(n[1]) + ", " + a(n[0]) + ', בלי כרטיס בסדנה"><span>' + a(n[0]) + '</span><i class="dm-q" aria-hidden="true">?</i></button>'
       }).join("") + '</div><div class="dm-tip" hidden></div></div>'
     }).join("") + "</div>") + '<div class="dm-key"><span>' + O({
       st: "l"
@@ -1224,7 +1224,7 @@
               return a.f === t && a.s === e
             });
             return '<div class="rm-cell' + (s && s !== e ? " dim" : "") + (s === e ? " lit" : "") + '" style="--sb:var(--' + STAGES[e].c + '-bg)">' + n.map(function(e) {
-              return '<button class="rm-ic' + (inFocus(e) ? "" : " off") + (1 === tierOf(e) ? " core" : "") + " m-" + m()[e.id].st + (m()[e.id].due ? " due" : "") + '" data-r="' + e.id + '" aria-label="' + a(e.he) + ", " + T[m()[e.id].st] + '">' + e.ic + "</button>"
+              return '<button class="rm-ic' + (inFocus(e) ? "" : " off") + (1 === tierOf(e) ? " core" : "") + " m-" + m()[e.id].st + (m()[e.id].due ? " due" : "") + '" data-r="' + e.id + '" aria-label="' + a(e.en.split("·")[0].trim()) + ", " + a(e.he) + ", " + T[m()[e.id].st] + '">' + e.ic + "</button>"
             }).join("") + "</div>"
           }).join("") + "</div>"
         }), e += '<div class="legend"><span><i class="rm-k m-l"></i>שולף באנגלית</span><span><i class="rm-k due"></i>לחזרה היום</span><span><i class="rm-k core"></i>★★★ ליבה</span><span>מעומעם: מחוץ למיקוד</span></div>', n.innerHTML = e
@@ -1571,7 +1571,7 @@
       function p() {
         if (i = s.shift()) {
           var e = i.r;
-          t.innerHTML = u() + '<div class="tm-card"><span class="srs-type">מה המשמעות?</span><div class="tm-term" dir="ltr">' + a(i.t[0]) + Z(i.t[0]) + '</div><p class="srs-sub">נסו להגיד בראש מה זה, ואיך הייתם משתמשים בזה בפרומפט.</p><div class="tm-back"><p class="tm-gl">' + a(i.t[1]) + "</p>" + (i.ex ? '<div class="cv-ex"><p dir="ltr">' + se(i.ex[0], i.t[0]) + Z(i.ex[0], "sm") + '</p><p class="he">' + se(i.ex[1], i.t[0]) + "</p></div>" : "") + '<button class="tm-role" data-open="' + e.id + '">' + stIcon(e) + "<span>מהכרטיס של <b>" + a(e.he) + '</b></span></button></div><button class="go tm-flip">הצג תשובה</button><div class="srs-grade tm-grade"><button class="g0" data-k="0">עוד לא</button><button class="g2" data-k="1">מכיר ✓</button></div><p class="tm-left">נשארו ' + (s.length + 1) + "</p></div>"
+          t.innerHTML = u() + '<div class="tm-card"><span class="srs-type">מה המשמעות?</span><div class="tm-term" dir="ltr">' + a(i.t[0]) + Z(i.t[0]) + '</div><p class="srs-sub">נסו להגיד בראש מה זה, ואיך הייתם משתמשים בזה בפרומפט.</p><div class="tm-back"><p class="tm-gl">' + a(i.t[1]) + "</p>" + (i.ex ? '<div class="cv-ex"><p dir="ltr">' + se(i.ex[0], i.t[0]) + Z(i.ex[0], "sm") + '</p><p class="he">' + se(i.ex[1], i.t[0]) + "</p></div>" : "") + '<button class="tm-role" data-open="' + e.id + '" aria-label="מהכרטיס של ' + a(e.en.split("·")[0].trim()) + ", " + a(e.he) + '">' + stIcon(e) + "<span>מהכרטיס של <b>" + a(e.he) + '</b></span></button></div><button class="go tm-flip">הצג תשובה</button><div class="srs-grade tm-grade"><button class="g0" data-k="0">עוד לא</button><button class="g2" data-k="1">מכיר ✓</button></div><p class="tm-left">נשארו ' + (s.length + 1) + "</p></div>"
         } else t.innerHTML = u() + '<div class="plain"><span class="t">' + (d().length ? "עברתם על כל המונחים" : "אין מונחים במיקוד") + '</span>מונח שסימנתם "מכיר" לא יחזור, אלא אם תבחרו לעבור על כולם.</div><div class="tm-ctl"><button class="go tm-again">סבב חדש (רק מה שעוד לא)</button><button class="abtn tm-allbtn">לעבור על כל המונחים</button></div>'
       }
       t.addEventListener("click", function(a) {
@@ -1812,7 +1812,7 @@
           n && (t += z(n[0].toFixed(1), n[1].toFixed(1), e[a.id], !inFocus(a) && !isLearned(a.id)))
         }), ROLES.forEach(function(n) {
           var s = H.P[n.id];
-          s && (t += '<circle cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '" r="9" class="sky-hit" data-open="' + n.id + '"><title>' + a(n.he) + ": " + T[e[n.id].st] + "</title></circle>")
+          s && (t += '<circle cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '" r="9" class="sky-hit" data-open="' + n.id + '"><title>' + a(n.en.split("·")[0].trim()) + ", " + a(n.he) + ": " + T[e[n.id].st] + "</title></circle>")
         }), H.L.forEach(function(e) {
           var n = FAMS[e.f];
           t += '<g class="sky-fam" data-skyfam="' + e.f + '" role="button" tabindex="0" aria-label="' + a(n.n) + ': רשימת התפקידים"><rect class="sky-pad" x="' + (e.x - 48) + '" y="' + (e.y - 13) + '" width="96" height="46"/><rect x="' + (e.x - 48) + '" y="' + (e.y - 13) + '" width="96" height="20" rx="10"/><text x="' + e.x + '" y="' + e.y + '">' + a(n.n.split(",")[0]) + "</text></g>"
@@ -2315,7 +2315,7 @@
                 S = p(m.dataset.w);
               x && (k = '<div class="cv-cfd wh-diff"><div class="cv-cfx"><span>' + a(S.he) + "</span>" + a(x[1]) + '</div><div class="cv-cfx me"><span>' + a(g.he) + "</span>" + a(x[2]) + "</div></div>")
             }
-            w.innerHTML = "<b>" + (v ? "נכון: " : "התשובה: ") + a(g.he) + ".</b> " + a(g.does) + k + '<div class="cv-sbtn"><button class="go wh-next">לשאלה הבאה</button><button class="abtn" data-open="' + g.id + '">לכרטיס</button></div>'
+            w.innerHTML = "<b>" + (v ? "נכון: " : "התשובה: ") + a(g.he) + ".</b> " + a(g.does) + k + '<div class="cv-sbtn"><button class="go wh-next">לשאלה הבאה</button><button class="abtn" data-open="' + g.id + '" aria-label="לכרטיס של ' + a(g.en.split("·")[0].trim()) + ", " + a(g.he) + '">לכרטיס</button></div>'
           }
         }
       }
@@ -3077,7 +3077,7 @@
 
         function h(e) {
           var t = p(e.id);
-          return '<button class="gx-row" data-open="' + t.id + '">' + O(m()[t.id]) + '<span class="gx-rt"><b>' + a(t.he) + "</b><small>" + a(t.does) + '</small></span><span class="gx-rk ' + (e.ok ? "ok" : "no") + '" aria-label="' + (e.ok ? "נכון" : "להחזיר") + '">' + (e.ok ? "✓" : "↺") + "</span></button>"
+          return '<button class="gx-row" data-open="' + t.id + '" aria-label="' + a(t.en.split("·")[0].trim()) + ", " + a(t.he) + ". " + a(t.does) + ". " + (e.ok ? "נכון" : "להחזיר") + '">' + O(m()[t.id]) + '<span class="gx-rt"><b>' + a(t.he) + "</b><small>" + a(t.does) + '</small></span><span class="gx-rk ' + (e.ok ? "ok" : "no") + '" aria-label="' + (e.ok ? "נכון" : "להחזיר") + '">' + (e.ok ? "✓" : "↺") + "</span></button>"
         }
         s.className = "gx-body k-end", s.innerHTML = '<div class="gx-end"><div class="gx-stars" aria-hidden="true">' + n + '</div><p class="gx-score" tabindex="-1"><b>' + t + "</b> מתוך " + H.length + '</p><p class="gx-line">' + o + "</p>" + (c.length ? '<h3 class="gx-sh">לחזור אליהם</h3><p class="gx-sn">הם יופיעו יותר בסבבים הבאים. נגיעה פותחת את הכרטיס.</p><div class="gx-rows">' + c.map(h).join("") + "</div>" : "") + (d.length ? '<h3 class="gx-sh">זיהיתם נכון</h3><div class="gx-rows">' + d.map(h).join("") + "</div>" : "") + '<div class="gx-endb"><button class="go gx-again">עוד סבב</button><button class="abtn gx-done">סיום</button></div></div>', i.innerHTML = "", r.textContent = "", f.scrollTop = 0;
         var u = e(".gx-score", s);
@@ -3324,7 +3324,7 @@
         e("#bxt" + a).innerHTML = de(d[3 + s], d[5 + s])
       }), s.classList.add("bx-marked"));
       var u = null == n ? "" : '<p class="gx-v">' + (n ? '<span class="gx-ok">ניחשתם נכון.</span>' : '<span class="gx-no">לא הפעם.</span>') + " תפקיד א הוא " + a(p(l[V.order[0]]).he) + ".</p>";
-      u += '<p class="bx-l">מה ההבדל</p>' + (c ? '<div class="cv-cfd"><div class="cv-cfx"><span>' + a(r.he) + "</span>" + a(c.a) + '</div><div class="cv-cfx"><span>' + a(o.he) + "</span>" + a(c.b) + "</div></div>" : "") + (d ? '<p class="gx-y">' + a(d[7]) + "</p>" : c ? "" : '<p class="gx-y">' + a(r.he) + ": " + a(r.does) + " " + a(o.he) + ": " + a(o.does) + "</p>"), u += '<div class="bx-next">' + (Ee(V.a, V.b).length > 1 ? '<button class="go bx-more">משימה אחרת, אותו זוג</button>' : "") + '<button class="abtn bx-shuf2">זוג אחר</button></div><div class="bx-cards"><button class="abtn" data-open="' + r.id + '">לכרטיס של ' + a(r.he) + '</button><button class="abtn" data-open="' + o.id + '">לכרטיס של ' + a(o.he) + "</button></div>", i.innerHTML = u, i.hidden = !1, Oe(i)
+      u += '<p class="bx-l">מה ההבדל</p>' + (c ? '<div class="cv-cfd"><div class="cv-cfx"><span>' + a(r.he) + "</span>" + a(c.a) + '</div><div class="cv-cfx"><span>' + a(o.he) + "</span>" + a(c.b) + "</div></div>" : "") + (d ? '<p class="gx-y">' + a(d[7]) + "</p>" : c ? "" : '<p class="gx-y">' + a(r.he) + ": " + a(r.does) + " " + a(o.he) + ": " + a(o.does) + "</p>"), u += '<div class="bx-next">' + (Ee(V.a, V.b).length > 1 ? '<button class="go bx-more">משימה אחרת, אותו זוג</button>' : "") + '<button class="abtn bx-shuf2">זוג אחר</button></div><div class="bx-cards"><button class="abtn" data-open="' + r.id + '" aria-label="לכרטיס של ' + a(r.en.split("·")[0].trim()) + ", " + a(r.he) + '">לכרטיס של ' + a(r.he) + '</button><button class="abtn" data-open="' + o.id + '" aria-label="לכרטיס של ' + a(o.en.split("·")[0].trim()) + ", " + a(o.he) + '">לכרטיס של ' + a(o.he) + "</button></div>", i.innerHTML = u, i.hidden = !1, Oe(i)
     }
 
     function Oe(e) {
@@ -3449,7 +3449,7 @@
         });
         var s = Object.keys(n).map(function(e) {
           var t = p(e);
-          return '<button class="gx-row" data-open="' + e + '">' + stIcon(t) + '<span class="gx-rt"><b>' + a(t.he) + '</b><small dir="ltr" style="text-align:start">' + a(ee(t)) + "</small></span></button>"
+          return '<button class="gx-row" data-open="' + e + '" aria-label="' + a(ee(t)) + ", " + a(t.he) + '">' + stIcon(t) + '<span class="gx-rt"><b>' + a(t.he) + '</b><small dir="ltr" style="text-align:start">' + a(ee(t)) + "</small></span></button>"
         }).join("");
         Be("<b>" + t + "</b> שמות עלו בלי רמז", t >= .7 * e ? "השמות מתחילים לשבת. הם יחזרו לבדיקה כשיתחילו להתעמעם." : "מה שלא עלה חזר אליכם עוד פעם בסבב, וישוב גם בסבבים הבאים.", '<h3 class="gx-sh">השמות של הסבב</h3><div class="gx-rows">' + s + "</div>")
       }();
@@ -3489,7 +3489,7 @@
     }
 
     function Ve() {
-      if (Y.i >= Y.q.length) return e = Y.res.filter(Boolean).length, t = Y.res.length, y(Y.a, Y.b, e === t ? -1 : e >= t - 1 ? -.5 : .5), E(), h("game"), void Be("<b>" + e + "</b> מתוך " + t, e === t ? "הפרדתם ביניהם בלי טעות. הזוג הזה יופיע פחות." : "הזוג הזה יחזור, עד שההבדל יהיה ברור מאליו.", '<div class="bx-cards"><button class="abtn" data-open="' + Y.a + '">לכרטיס של ' + a(p(Y.a).he) + '</button><button class="abtn" data-open="' + Y.b + '">לכרטיס של ' + a(p(Y.b).he) + "</button></div>");
+      if (Y.i >= Y.q.length) return e = Y.res.filter(Boolean).length, t = Y.res.length, y(Y.a, Y.b, e === t ? -1 : e >= t - 1 ? -.5 : .5), E(), h("game"), void Be("<b>" + e + "</b> מתוך " + t, e === t ? "הפרדתם ביניהם בלי טעות. הזוג הזה יופיע פחות." : "הזוג הזה יחזור, עד שההבדל יהיה ברור מאליו.", '<div class="bx-cards"><button class="abtn" data-open="' + Y.a + '" aria-label="לכרטיס של ' + a(p(Y.a).en.split("·")[0].trim()) + ", " + a(p(Y.a).he) + '">לכרטיס של ' + a(p(Y.a).he) + '</button><button class="abtn" data-open="' + Y.b + '" aria-label="לכרטיס של ' + a(p(Y.b).en.split("·")[0].trim()) + ", " + a(p(Y.b).he) + '">לכרטיס של ' + a(p(Y.b).he) + "</button></div>");
       var e, t;
       Y.ans = !1, l.hidden = !0, Fe();
       var n = Y.q[Y.i],

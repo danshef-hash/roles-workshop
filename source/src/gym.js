@@ -29,6 +29,10 @@
     BY[r.id] = r
   });
 
+  function cardAria(r) {   /* "to the card" says which role, English first (phase 4c) */
+    return ' aria-label="' + esc("לכרטיס של " + prim(r) + ", " + r.he) + '"'
+  }
+
   function prim(r) {
     return r.en.split("·")[0].trim()
   }
@@ -1188,7 +1192,7 @@
       return '<span class="cv-w"><b dir="ltr" lang="en">' + esc(w[0]) + "</b><i>" + esc(w[1]) + "</i></span>"
     }).join('<span class="cv-plus" aria-hidden="true">+</span>') + "</div>" : "";
     var n = lcName(r);
-    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">נכון.</span> ' : '<span class="gx-no">כמעט.</span> השם הוא ') + '<b' + (q.l === "en" ? ' dir="ltr"' : "") + ">" + esc(name) + "</b> " + (q.l === "en" ? say(name, "sm") : "") + "</p>" + words + (q.l === "en" ? '<p class="gy-use" dir="ltr" lang="en">You are ' + art(n) + " <b>" + esc(n) + "</b>." + say("You are " + art(n) + " " + n + ".", "sm") + "</p>" : '<p class="gy-use">' + esc(prim(r)) + " = " + esc(r.he) + "</p>") + '<div class="gx-nb">' + ic(r) + "<span>" + esc(r.he) + ": " + esc(r.anc || "") + '</span><button class="abtn gy-open" data-open="' + r.id + '">לכרטיס</button></div>';
+    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">נכון.</span> ' : '<span class="gx-no">כמעט.</span> השם הוא ') + '<b' + (q.l === "en" ? ' dir="ltr"' : "") + ">" + esc(name) + "</b> " + (q.l === "en" ? say(name, "sm") : "") + "</p>" + words + (q.l === "en" ? '<p class="gy-use" dir="ltr" lang="en">You are ' + art(n) + " <b>" + esc(n) + "</b>." + say("You are " + art(n) + " " + n + ".", "sm") + "</p>" : '<p class="gy-use">' + esc(prim(r)) + " = " + esc(r.he) + "</p>") + '<div class="gx-nb">' + ic(r) + "<span>" + esc(r.he) + ": " + esc(r.anc || "") + '</span><button class="abtn gy-open" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button></div>';
     if (ok && q.l === "en") speak(name);
     if (ok) burst($(".gy-slots", BODY));
     if (!ok && !q.retry) {
@@ -1285,7 +1289,7 @@
       fb = $(".gx-fb", BODY);
     fb.hidden = false;
     fb.className = "gx-fb " + (ok ? "ok" : "no");
-    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">נכון.</span>' : '<span class="gx-no">לא הפעם.</span>') + ' <b dir="ltr">' + esc(t[0]) + "</b> = " + esc(t[1]) + '</p><p class="gy-sent sm" dir="ltr" lang="en">' + esc(q.pre) + "<mark>" + esc(q.hit) + "</mark>" + esc(q.post) + " " + say(full, "sm") + '</p><p class="gx-y">' + esc(r.tx[q.i][1]) + '</p><div class="gx-nb">' + ic(r) + "<span><b>" + esc(r.he) + '</b> · <span dir="ltr">' + esc(prim(r)) + '</span></span><button class="abtn gy-open" data-open="' + r.id + '">לכרטיס</button></div>';
+    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">נכון.</span>' : '<span class="gx-no">לא הפעם.</span>') + ' <b dir="ltr">' + esc(t[0]) + "</b> = " + esc(t[1]) + '</p><p class="gy-sent sm" dir="ltr" lang="en">' + esc(q.pre) + "<mark>" + esc(q.hit) + "</mark>" + esc(q.post) + " " + say(full, "sm") + '</p><p class="gx-y">' + esc(r.tx[q.i][1]) + '</p><div class="gx-nb">' + ic(r) + "<span><b>" + esc(r.he) + '</b> · <span dir="ltr">' + esc(prim(r)) + '</span></span><button class="abtn gy-open" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button></div>';
     done(ok, ok ? null : r.id, ok ? 8 : 0)
   });
 
@@ -1343,7 +1347,7 @@
     var fb = $(".gx-fb", BODY);
     fb.hidden = false;
     fb.className = "gx-fb " + (ok ? "ok" : "no");
-    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">נכון.</span> ' : '<span class="gx-no">התשובה:</span> ') + "<b>" + esc(r.he) + '</b> · <b dir="ltr">' + esc(prim(r)) + "</b> " + say(prim(r), "sm") + '</p><p class="gy-sent sm" dir="ltr" lang="en">“' + esc(listenText(q)) + '”</p>' + (q.t === "def" ? '<p class="gx-y">' + esc(r.dHe || r.does) + "</p>" : "") + '<div class="gx-nb">' + ic(r) + "<span>" + esc(r.anc || r.he) + '</span><button class="abtn gy-open" data-open="' + r.id + '">לכרטיס</button></div>';
+    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">נכון.</span> ' : '<span class="gx-no">התשובה:</span> ') + "<b>" + esc(r.he) + '</b> · <b dir="ltr">' + esc(prim(r)) + "</b> " + say(prim(r), "sm") + '</p><p class="gy-sent sm" dir="ltr" lang="en">“' + esc(listenText(q)) + '”</p>' + (q.t === "def" ? '<p class="gx-y">' + esc(r.dHe || r.does) + "</p>" : "") + '<div class="gx-nb">' + ic(r) + "<span>" + esc(r.anc || r.he) + '</span><button class="abtn gy-open" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button></div>';
     done(ok, r.id, ok ? 8 : 0)
   });
 
@@ -1519,7 +1523,7 @@
 
   function famDetail(r, f) {
     var p = parts(r, f);
-    return '<div class="gy-fd"><div class="gy-fd-h">' + ic(r, "lg") + '<div><b dir="ltr" class="gy-fd-en">' + pattern(p, f) + "</b>" + say(prim(r), "sm") + '<span class="gy-fd-he">' + esc(r.he) + '</span></div></div><p dir="ltr" lang="en" class="gy-fd-d">' + (art(lcName(r)) === "an" ? "An " : "A ") + esc(lcName(r)) + " " + esc(r.dEn || "") + '.</p><p class="gy-fd-dh">' + esc(r.does) + '</p><button class="abtn" data-open="' + r.id + '">לכרטיס המלא</button></div>'
+    return '<div class="gy-fd"><div class="gy-fd-h">' + ic(r, "lg") + '<div><b dir="ltr" class="gy-fd-en">' + pattern(p, f) + "</b>" + say(prim(r), "sm") + '<span class="gy-fd-he">' + esc(r.he) + '</span></div></div><p dir="ltr" lang="en" class="gy-fd-d">' + (art(lcName(r)) === "an" ? "An " : "A ") + esc(lcName(r)) + " " + esc(r.dEn || "") + '.</p><p class="gy-fd-dh">' + esc(r.does) + '</p><button class="abtn" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס המלא</button></div>'
   }
   BODY.addEventListener("click", function(e) {
     if (curMode !== "fam") return;
@@ -1673,7 +1677,7 @@
       fb = $(".gx-fb", BODY);
     fb.hidden = false;
     fb.className = "gx-fb " + (ok ? "ok" : "no");
-    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">בדיוק.</span> ' : '<span class="gx-no">המדויק כאן:</span> ') + "<b>" + esc(r.he) + '</b> · <b dir="ltr">' + esc(prim(r)) + "</b></p>" + diff + '<p class="gy-pp-l">הפרומפט המדויק</p><div class="gy-pp" dir="ltr" lang="en">' + esc(en) + " " + say(en, "sm") + '</div><p class="gy-pp-he">' + esc(preciseHE(r)) + '</p><div class="gy-act"><button class="abtn" data-gycopy="' + esc(en) + '">העתקה</button><button class="abtn" data-open="' + r.id + '">לכרטיס</button></div>';
+    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">בדיוק.</span> ' : '<span class="gx-no">המדויק כאן:</span> ') + "<b>" + esc(r.he) + '</b> · <b dir="ltr">' + esc(prim(r)) + "</b></p>" + diff + '<p class="gy-pp-l">הפרומפט המדויק</p><div class="gy-pp" dir="ltr" lang="en">' + esc(en) + " " + say(en, "sm") + '</div><p class="gy-pp-he">' + esc(preciseHE(r)) + '</p><div class="gy-act"><button class="abtn" data-gycopy="' + esc(en) + '">העתקה</button><button class="abtn" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button></div>';
     done(ok, r.id, ok ? 10 : 0)
   });
   O.addEventListener("click", function(e) {
@@ -1825,7 +1829,7 @@
     var fb = $(".gx-fb", BODY);
     fb.hidden = false;
     fb.className = "gx-fb " + (ok ? "ok" : ok2 || q.s1 ? "" : "no");
-    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">ניתוח מוצלח.</span>' : ok2 || q.s1 ? '<span class="gx-ok">חצי הצלחה.</span>' : '<span class="gx-no">הפעם לא.</span>') + " השורה הזרה הגיעה מהעולם של <b>" + esc(q.b.he) + '</b> (<span dir="ltr">' + esc(prim(q.b)) + "</span>).</p>" + (c ? '<div class="cv-cfd wh-diff"><div class="cv-cfx"><span>' + esc(q.b.he) + "</span>" + esc(c[1]) + '</div><div class="cv-cfx me"><span>' + esc(a.he) + "</span>" + esc(c[2]) + "</div></div>" : "") + '<p class="gy-pp-l">הפרומפט אחרי התיקון</p><div class="gy-pp" dir="ltr" lang="en">' + esc(healed) + " " + say(healed, "sm") + '</div><p class="gy-pp-he">' + esc(heL) + '</p><div class="gy-act"><button class="abtn" data-gycopy="' + esc(healed) + '">העתקה</button><button class="abtn" data-open="' + a.id + '">לכרטיס</button></div>';
+    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">ניתוח מוצלח.</span>' : ok2 || q.s1 ? '<span class="gx-ok">חצי הצלחה.</span>' : '<span class="gx-no">הפעם לא.</span>') + " השורה הזרה הגיעה מהעולם של <b>" + esc(q.b.he) + '</b> (<span dir="ltr">' + esc(prim(q.b)) + "</span>).</p>" + (c ? '<div class="cv-cfd wh-diff"><div class="cv-cfx"><span>' + esc(q.b.he) + "</span>" + esc(c[1]) + '</div><div class="cv-cfx me"><span>' + esc(a.he) + "</span>" + esc(c[2]) + "</div></div>" : "") + '<p class="gy-pp-l">הפרומפט אחרי התיקון</p><div class="gy-pp" dir="ltr" lang="en">' + esc(healed) + " " + say(healed, "sm") + '</div><p class="gy-pp-he">' + esc(heL) + '</p><div class="gy-act"><button class="abtn" data-gycopy="' + esc(healed) + '">העתקה</button><button class="abtn" data-open="' + a.id + '"' + cardAria(a) + '>לכרטיס</button></div>';
     done(ok, a.id, ok ? 12 : (ok2 || q.s1) ? 6 : 0)
   });
 
@@ -1932,7 +1936,7 @@
     fb.hidden = false;
     fb.className = "gx-fb " + (ok ? "ok" : "no");
     var n = lcName(r);
-    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">תפסתם אותו.</span> ' : '<span class="gx-no">מאחורי המסכה:</span> ') + "<b>" + esc(r.he) + '</b> · <b dir="ltr">' + esc(prim(r)) + "</b> " + say(prim(r), "sm") + "</p>" + (q.tells && q.tells.length ? '<p class="gx-y">מה הסגיר אותו: המילים המסומנות בטקסט. ' + esc(r.he) + " מקפיד על " + esc(heJoin(r.std || [])) + ".</p>" : '<p class="gx-y">' + esc(r.he) + " מקפיד על " + esc(heJoin(r.std || [])) + ".</p>") + '<p class="gy-use" dir="ltr" lang="en">In your prompt: You are ' + art(n) + " <b>" + esc(n) + '</b>.</p><div class="gx-nb">' + ic(r) + "<span>" + esc(r.anc || "") + '</span><button class="abtn gy-open" data-open="' + r.id + '">לכרטיס</button></div>';
+    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">תפסתם אותו.</span> ' : '<span class="gx-no">מאחורי המסכה:</span> ') + "<b>" + esc(r.he) + '</b> · <b dir="ltr">' + esc(prim(r)) + "</b> " + say(prim(r), "sm") + "</p>" + (q.tells && q.tells.length ? '<p class="gx-y">מה הסגיר אותו: המילים המסומנות בטקסט. ' + esc(r.he) + " מקפיד על " + esc(heJoin(r.std || [])) + ".</p>" : '<p class="gx-y">' + esc(r.he) + " מקפיד על " + esc(heJoin(r.std || [])) + ".</p>") + '<p class="gy-use" dir="ltr" lang="en">In your prompt: You are ' + art(n) + " <b>" + esc(n) + '</b>.</p><div class="gx-nb">' + ic(r) + "<span>" + esc(r.anc || "") + '</span><button class="abtn gy-open" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button></div>';
     done(ok, r.id, ok ? 12 : 2)
   });
 
@@ -1972,7 +1976,7 @@
     };
     BODY.innerHTML = kind("mic", "ראיון") + '<div class="gy-clue">' + ic(r, "lg") + '<div><b class="gy-clue-n" dir="ltr">' + esc(prim(r)) + "</b>" + say(prim(r), "sm") + '<span class="gy-clue-a">' + esc(r.he) + '</span></div></div><div class="gy-log" aria-live="polite"></div><p class="gy-pp-l">לשאול:</p><div class="gy-qs">' + IVQ.map(function(q, i) {
       return '<button class="gy-q" data-givq="' + i + '"><b dir="ltr">' + esc(q[0]) + "</b><small>" + esc(q[1]) + "</small></button>"
-    }).join("") + '</div><div class="gy-act"><button class="abtn" data-open="' + r.id + '">לכרטיס</button><button class="abtn" data-givnew>לראיין מישהו אחר</button></div>'
+    }).join("") + '</div><div class="gy-act"><button class="abtn" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button><button class="abtn" data-givnew>לראיין מישהו אחר</button></div>'
   }
 
   function ivPrompt(r, q) {
@@ -2090,7 +2094,7 @@
   function radioPlayer() {
     var r = RD.list[RD.i];
     if (!r) return;
-    BODY.innerHTML = kind("radio", "רדיו תפקידים") + '<div class="gy-radio"><div class="gy-rnow">' + ic(r, "xl") + '<b class="gy-ren" dir="ltr">' + esc(prim(r)) + '</b><span class="gy-rhe">' + esc(r.he) + '</span><p class="gy-rline" dir="ltr" lang="en" aria-live="polite"></p></div><div class="gy-rbar"><u style="width:' + Math.round((RD.i + 1) / RD.list.length * 100) + '%"></u></div><p class="gy-rcount">' + (RD.i + 1) + " מתוך " + RD.list.length + '</p><div class="gy-rctl"><button class="gx-x" data-grc="prev" aria-label="הקודם">' + I.prev + '</button><button class="gy-rpp" data-grc="pp" aria-label="' + (RD.on ? "עצירה" : "השמעה") + '">' + (RD.on ? I.pause : I.play) + '</button><button class="gx-x" data-grc="next" aria-label="הבא">' + I.next + '</button></div><div class="gy-act"><button class="abtn" data-open="' + r.id + '">לכרטיס</button><button class="abtn" data-grc="list">רשימה אחרת</button></div></div>'
+    BODY.innerHTML = kind("radio", "רדיו תפקידים") + '<div class="gy-radio"><div class="gy-rnow">' + ic(r, "xl") + '<b class="gy-ren" dir="ltr">' + esc(prim(r)) + '</b><span class="gy-rhe">' + esc(r.he) + '</span><p class="gy-rline" dir="ltr" lang="en" aria-live="polite"></p></div><div class="gy-rbar"><u style="width:' + Math.round((RD.i + 1) / RD.list.length * 100) + '%"></u></div><p class="gy-rcount">' + (RD.i + 1) + " מתוך " + RD.list.length + '</p><div class="gy-rctl"><button class="gx-x" data-grc="prev" aria-label="הקודם">' + I.prev + '</button><button class="gy-rpp" data-grc="pp" aria-label="' + (RD.on ? "עצירה" : "השמעה") + '">' + (RD.on ? I.pause : I.play) + '</button><button class="gx-x" data-grc="next" aria-label="הבא">' + I.next + '</button></div><div class="gy-act"><button class="abtn" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button><button class="abtn" data-grc="list">רשימה אחרת</button></div></div>'
   }
 
   function sleep(ms, tok) {
@@ -2235,7 +2239,7 @@
       });
       return '<div class="gy-hf"><span class="gy-hfn">' + esc(FAMS[f].n) + '</span><div class="gy-hd">' + rr.map(function(r) {
         var s = strength(r.id, mapLang);
-        return '<button class="gy-dot s' + s + '" data-open="' + r.id + '" title="' + esc(r.he + " · " + prim(r)) + '" aria-label="' + esc(r.he + ": " + s + " מתוך 5") + '"></button>'
+        return '<button class="gy-dot s' + s + '" data-open="' + r.id + '" title="' + esc(r.he + " · " + prim(r)) + '" aria-label="' + esc(prim(r) + ", " + r.he + ": " + s + " מתוך 5") + '"></button>'
       }).join("") + "</div></div>"
     }).join("") + '</div><div class="gy-legend" aria-hidden="true"><span><i class="gy-dot s0"></i>עוד לא</span><span><i class="gy-dot s2"></i>מתחזק</span><span><i class="gy-dot s4"></i>חזק</span></div><div class="gy-act col"><button class="go" data-gy="build:weak">לבנות את 5 החלשים שלי</button><button class="abtn" data-gym="blitz">בליץ 60 שניות</button></div><section class="bst gy-sec"><h3 class="bst-h">שמירה וגיבוי לקובץ</h3><p class="bst-sub" data-dgstat></p><div class="gy-act"><button class="go" type="button" data-dgopen>גיבוי ושחזור</button></div></section><section class="bst gy-sec"><h3 class="bst-h">גיבוי והעברת התקדמות</h3><p class="bst-sub">מעבירים את כל ההתקדמות בין הגרסה שבתוך Claude לבין האפליקציה המותקנת: מעתיקים קוד כאן, ומדביקים אותו בגרסה השנייה.</p><div class="gy-act"><button class="go" data-gbk="copy">העתקת קוד גיבוי</button></div><textarea class="gy-bk" dir="ltr" rows="3" placeholder="RW1:… או ROLES1:…" aria-label="קוד גיבוי"></textarea><div class="gy-act"><button class="abtn" data-gbk="load">שחזור מהקוד</button></div></section>'
   }

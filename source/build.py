@@ -16,7 +16,7 @@ DIST = os.path.join(ROOT, "dist")
 
 # Bump on every release that changes a published file (index.html, sw.js or the manifest). The phone downloads the
 # new version only when this value changes. Format: roles-YYYY-MM-DD plus a letter for more releases on the same day.
-VERSION = "roles-2026-12-09n"
+VERSION = "roles-2026-12-09o"
 
 # Each {{slot}} in shell.html is filled with these files, joined in this order. The order matters: the files run as
 # one script per slot, top to bottom, and later files use what earlier ones define.
@@ -49,6 +49,7 @@ SLOTS = {
     "gym": ["gym.js"],                  # English arena
     "learn": ["learn.js"],              # foundations (8 lessons) and the hats map (12 areas)
     "journey": ["journey.js", "daily.js", "check.js"],   # role journey; the daily workout; the monthly check
+    "lang": ["lang.js"],                # marks English text lang="en" as it appears, for screen readers (phase 4c)
     "sw_register": ["sw-register.js"],  # registers sw.js for offline use
     "dataguard_css": ["dataguard.css"],
     "dataguard": ["dataguard.js"],      # DataGuard: the same file as in the other apps on this address (backup to a file)

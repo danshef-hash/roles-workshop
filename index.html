@@ -18725,9 +18725,9 @@ var MASTERY = function() {
         var r = t + ":" + s + ":" + i;
         if ("string" == typeof n) {
           var o = p(n);
-          return o ? o.id === e.id ? '<span class="dm-n me">' + O(m()[o.id]) + "<span>" + a(o.he) + "</span><em>הכרטיס הזה</em></span>" : '<button class="dm-n" data-dn="' + r + '" aria-expanded="false" aria-label="' + a(o.he) + ", " + T[m()[o.id].st] + '">' + O(m()[o.id]) + "<span>" + a(o.he) + "</span></button>" : ""
+          return o ? o.id === e.id ? '<span class="dm-n me">' + O(m()[o.id]) + "<span>" + a(o.he) + "</span><em>הכרטיס הזה</em></span>" : '<button class="dm-n" data-dn="' + r + '" aria-expanded="false" aria-label="' + a(o.en.split("·")[0].trim()) + ", " + a(o.he) + ", " + T[m()[o.id].st] + '">' + O(m()[o.id]) + "<span>" + a(o.he) + "</span></button>" : ""
         }
-        return '<button class="dm-n ext" data-dn="' + r + '" aria-expanded="false"><span>' + a(n[0]) + '</span><i class="dm-q" aria-hidden="true">?</i></button>'
+        return '<button class="dm-n ext" data-dn="' + r + '" aria-expanded="false" aria-label="' + a(n[1]) + ", " + a(n[0]) + ', בלי כרטיס בסדנה"><span>' + a(n[0]) + '</span><i class="dm-q" aria-hidden="true">?</i></button>'
       }).join("") + '</div><div class="dm-tip" hidden></div></div>'
     }).join("") + "</div>") + '<div class="dm-key"><span>' + O({
       st: "l"
@@ -19309,7 +19309,7 @@ var MASTERY = function() {
               return a.f === t && a.s === e
             });
             return '<div class="rm-cell' + (s && s !== e ? " dim" : "") + (s === e ? " lit" : "") + '" style="--sb:var(--' + STAGES[e].c + '-bg)">' + n.map(function(e) {
-              return '<button class="rm-ic' + (inFocus(e) ? "" : " off") + (1 === tierOf(e) ? " core" : "") + " m-" + m()[e.id].st + (m()[e.id].due ? " due" : "") + '" data-r="' + e.id + '" aria-label="' + a(e.he) + ", " + T[m()[e.id].st] + '">' + e.ic + "</button>"
+              return '<button class="rm-ic' + (inFocus(e) ? "" : " off") + (1 === tierOf(e) ? " core" : "") + " m-" + m()[e.id].st + (m()[e.id].due ? " due" : "") + '" data-r="' + e.id + '" aria-label="' + a(e.en.split("·")[0].trim()) + ", " + a(e.he) + ", " + T[m()[e.id].st] + '">' + e.ic + "</button>"
             }).join("") + "</div>"
           }).join("") + "</div>"
         }), e += '<div class="legend"><span><i class="rm-k m-l"></i>שולף באנגלית</span><span><i class="rm-k due"></i>לחזרה היום</span><span><i class="rm-k core"></i>★★★ ליבה</span><span>מעומעם: מחוץ למיקוד</span></div>', n.innerHTML = e
@@ -19656,7 +19656,7 @@ var MASTERY = function() {
       function p() {
         if (i = s.shift()) {
           var e = i.r;
-          t.innerHTML = u() + '<div class="tm-card"><span class="srs-type">מה המשמעות?</span><div class="tm-term" dir="ltr">' + a(i.t[0]) + Z(i.t[0]) + '</div><p class="srs-sub">נסו להגיד בראש מה זה, ואיך הייתם משתמשים בזה בפרומפט.</p><div class="tm-back"><p class="tm-gl">' + a(i.t[1]) + "</p>" + (i.ex ? '<div class="cv-ex"><p dir="ltr">' + se(i.ex[0], i.t[0]) + Z(i.ex[0], "sm") + '</p><p class="he">' + se(i.ex[1], i.t[0]) + "</p></div>" : "") + '<button class="tm-role" data-open="' + e.id + '">' + stIcon(e) + "<span>מהכרטיס של <b>" + a(e.he) + '</b></span></button></div><button class="go tm-flip">הצג תשובה</button><div class="srs-grade tm-grade"><button class="g0" data-k="0">עוד לא</button><button class="g2" data-k="1">מכיר ✓</button></div><p class="tm-left">נשארו ' + (s.length + 1) + "</p></div>"
+          t.innerHTML = u() + '<div class="tm-card"><span class="srs-type">מה המשמעות?</span><div class="tm-term" dir="ltr">' + a(i.t[0]) + Z(i.t[0]) + '</div><p class="srs-sub">נסו להגיד בראש מה זה, ואיך הייתם משתמשים בזה בפרומפט.</p><div class="tm-back"><p class="tm-gl">' + a(i.t[1]) + "</p>" + (i.ex ? '<div class="cv-ex"><p dir="ltr">' + se(i.ex[0], i.t[0]) + Z(i.ex[0], "sm") + '</p><p class="he">' + se(i.ex[1], i.t[0]) + "</p></div>" : "") + '<button class="tm-role" data-open="' + e.id + '" aria-label="מהכרטיס של ' + a(e.en.split("·")[0].trim()) + ", " + a(e.he) + '">' + stIcon(e) + "<span>מהכרטיס של <b>" + a(e.he) + '</b></span></button></div><button class="go tm-flip">הצג תשובה</button><div class="srs-grade tm-grade"><button class="g0" data-k="0">עוד לא</button><button class="g2" data-k="1">מכיר ✓</button></div><p class="tm-left">נשארו ' + (s.length + 1) + "</p></div>"
         } else t.innerHTML = u() + '<div class="plain"><span class="t">' + (d().length ? "עברתם על כל המונחים" : "אין מונחים במיקוד") + '</span>מונח שסימנתם "מכיר" לא יחזור, אלא אם תבחרו לעבור על כולם.</div><div class="tm-ctl"><button class="go tm-again">סבב חדש (רק מה שעוד לא)</button><button class="abtn tm-allbtn">לעבור על כל המונחים</button></div>'
       }
       t.addEventListener("click", function(a) {
@@ -19897,7 +19897,7 @@ var MASTERY = function() {
           n && (t += z(n[0].toFixed(1), n[1].toFixed(1), e[a.id], !inFocus(a) && !isLearned(a.id)))
         }), ROLES.forEach(function(n) {
           var s = H.P[n.id];
-          s && (t += '<circle cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '" r="9" class="sky-hit" data-open="' + n.id + '"><title>' + a(n.he) + ": " + T[e[n.id].st] + "</title></circle>")
+          s && (t += '<circle cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '" r="9" class="sky-hit" data-open="' + n.id + '"><title>' + a(n.en.split("·")[0].trim()) + ", " + a(n.he) + ": " + T[e[n.id].st] + "</title></circle>")
         }), H.L.forEach(function(e) {
           var n = FAMS[e.f];
           t += '<g class="sky-fam" data-skyfam="' + e.f + '" role="button" tabindex="0" aria-label="' + a(n.n) + ': רשימת התפקידים"><rect class="sky-pad" x="' + (e.x - 48) + '" y="' + (e.y - 13) + '" width="96" height="46"/><rect x="' + (e.x - 48) + '" y="' + (e.y - 13) + '" width="96" height="20" rx="10"/><text x="' + e.x + '" y="' + e.y + '">' + a(n.n.split(",")[0]) + "</text></g>"
@@ -20400,7 +20400,7 @@ var MASTERY = function() {
                 S = p(m.dataset.w);
               x && (k = '<div class="cv-cfd wh-diff"><div class="cv-cfx"><span>' + a(S.he) + "</span>" + a(x[1]) + '</div><div class="cv-cfx me"><span>' + a(g.he) + "</span>" + a(x[2]) + "</div></div>")
             }
-            w.innerHTML = "<b>" + (v ? "נכון: " : "התשובה: ") + a(g.he) + ".</b> " + a(g.does) + k + '<div class="cv-sbtn"><button class="go wh-next">לשאלה הבאה</button><button class="abtn" data-open="' + g.id + '">לכרטיס</button></div>'
+            w.innerHTML = "<b>" + (v ? "נכון: " : "התשובה: ") + a(g.he) + ".</b> " + a(g.does) + k + '<div class="cv-sbtn"><button class="go wh-next">לשאלה הבאה</button><button class="abtn" data-open="' + g.id + '" aria-label="לכרטיס של ' + a(g.en.split("·")[0].trim()) + ", " + a(g.he) + '">לכרטיס</button></div>'
           }
         }
       }
@@ -21162,7 +21162,7 @@ var MASTERY = function() {
 
         function h(e) {
           var t = p(e.id);
-          return '<button class="gx-row" data-open="' + t.id + '">' + O(m()[t.id]) + '<span class="gx-rt"><b>' + a(t.he) + "</b><small>" + a(t.does) + '</small></span><span class="gx-rk ' + (e.ok ? "ok" : "no") + '" aria-label="' + (e.ok ? "נכון" : "להחזיר") + '">' + (e.ok ? "✓" : "↺") + "</span></button>"
+          return '<button class="gx-row" data-open="' + t.id + '" aria-label="' + a(t.en.split("·")[0].trim()) + ", " + a(t.he) + ". " + a(t.does) + ". " + (e.ok ? "נכון" : "להחזיר") + '">' + O(m()[t.id]) + '<span class="gx-rt"><b>' + a(t.he) + "</b><small>" + a(t.does) + '</small></span><span class="gx-rk ' + (e.ok ? "ok" : "no") + '" aria-label="' + (e.ok ? "נכון" : "להחזיר") + '">' + (e.ok ? "✓" : "↺") + "</span></button>"
         }
         s.className = "gx-body k-end", s.innerHTML = '<div class="gx-end"><div class="gx-stars" aria-hidden="true">' + n + '</div><p class="gx-score" tabindex="-1"><b>' + t + "</b> מתוך " + H.length + '</p><p class="gx-line">' + o + "</p>" + (c.length ? '<h3 class="gx-sh">לחזור אליהם</h3><p class="gx-sn">הם יופיעו יותר בסבבים הבאים. נגיעה פותחת את הכרטיס.</p><div class="gx-rows">' + c.map(h).join("") + "</div>" : "") + (d.length ? '<h3 class="gx-sh">זיהיתם נכון</h3><div class="gx-rows">' + d.map(h).join("") + "</div>" : "") + '<div class="gx-endb"><button class="go gx-again">עוד סבב</button><button class="abtn gx-done">סיום</button></div></div>', i.innerHTML = "", r.textContent = "", f.scrollTop = 0;
         var u = e(".gx-score", s);
@@ -21409,7 +21409,7 @@ var MASTERY = function() {
         e("#bxt" + a).innerHTML = de(d[3 + s], d[5 + s])
       }), s.classList.add("bx-marked"));
       var u = null == n ? "" : '<p class="gx-v">' + (n ? '<span class="gx-ok">ניחשתם נכון.</span>' : '<span class="gx-no">לא הפעם.</span>') + " תפקיד א הוא " + a(p(l[V.order[0]]).he) + ".</p>";
-      u += '<p class="bx-l">מה ההבדל</p>' + (c ? '<div class="cv-cfd"><div class="cv-cfx"><span>' + a(r.he) + "</span>" + a(c.a) + '</div><div class="cv-cfx"><span>' + a(o.he) + "</span>" + a(c.b) + "</div></div>" : "") + (d ? '<p class="gx-y">' + a(d[7]) + "</p>" : c ? "" : '<p class="gx-y">' + a(r.he) + ": " + a(r.does) + " " + a(o.he) + ": " + a(o.does) + "</p>"), u += '<div class="bx-next">' + (Ee(V.a, V.b).length > 1 ? '<button class="go bx-more">משימה אחרת, אותו זוג</button>' : "") + '<button class="abtn bx-shuf2">זוג אחר</button></div><div class="bx-cards"><button class="abtn" data-open="' + r.id + '">לכרטיס של ' + a(r.he) + '</button><button class="abtn" data-open="' + o.id + '">לכרטיס של ' + a(o.he) + "</button></div>", i.innerHTML = u, i.hidden = !1, Oe(i)
+      u += '<p class="bx-l">מה ההבדל</p>' + (c ? '<div class="cv-cfd"><div class="cv-cfx"><span>' + a(r.he) + "</span>" + a(c.a) + '</div><div class="cv-cfx"><span>' + a(o.he) + "</span>" + a(c.b) + "</div></div>" : "") + (d ? '<p class="gx-y">' + a(d[7]) + "</p>" : c ? "" : '<p class="gx-y">' + a(r.he) + ": " + a(r.does) + " " + a(o.he) + ": " + a(o.does) + "</p>"), u += '<div class="bx-next">' + (Ee(V.a, V.b).length > 1 ? '<button class="go bx-more">משימה אחרת, אותו זוג</button>' : "") + '<button class="abtn bx-shuf2">זוג אחר</button></div><div class="bx-cards"><button class="abtn" data-open="' + r.id + '" aria-label="לכרטיס של ' + a(r.en.split("·")[0].trim()) + ", " + a(r.he) + '">לכרטיס של ' + a(r.he) + '</button><button class="abtn" data-open="' + o.id + '" aria-label="לכרטיס של ' + a(o.en.split("·")[0].trim()) + ", " + a(o.he) + '">לכרטיס של ' + a(o.he) + "</button></div>", i.innerHTML = u, i.hidden = !1, Oe(i)
     }
 
     function Oe(e) {
@@ -21534,7 +21534,7 @@ var MASTERY = function() {
         });
         var s = Object.keys(n).map(function(e) {
           var t = p(e);
-          return '<button class="gx-row" data-open="' + e + '">' + stIcon(t) + '<span class="gx-rt"><b>' + a(t.he) + '</b><small dir="ltr" style="text-align:start">' + a(ee(t)) + "</small></span></button>"
+          return '<button class="gx-row" data-open="' + e + '" aria-label="' + a(ee(t)) + ", " + a(t.he) + '">' + stIcon(t) + '<span class="gx-rt"><b>' + a(t.he) + '</b><small dir="ltr" style="text-align:start">' + a(ee(t)) + "</small></span></button>"
         }).join("");
         Be("<b>" + t + "</b> שמות עלו בלי רמז", t >= .7 * e ? "השמות מתחילים לשבת. הם יחזרו לבדיקה כשיתחילו להתעמעם." : "מה שלא עלה חזר אליכם עוד פעם בסבב, וישוב גם בסבבים הבאים.", '<h3 class="gx-sh">השמות של הסבב</h3><div class="gx-rows">' + s + "</div>")
       }();
@@ -21574,7 +21574,7 @@ var MASTERY = function() {
     }
 
     function Ve() {
-      if (Y.i >= Y.q.length) return e = Y.res.filter(Boolean).length, t = Y.res.length, y(Y.a, Y.b, e === t ? -1 : e >= t - 1 ? -.5 : .5), E(), h("game"), void Be("<b>" + e + "</b> מתוך " + t, e === t ? "הפרדתם ביניהם בלי טעות. הזוג הזה יופיע פחות." : "הזוג הזה יחזור, עד שההבדל יהיה ברור מאליו.", '<div class="bx-cards"><button class="abtn" data-open="' + Y.a + '">לכרטיס של ' + a(p(Y.a).he) + '</button><button class="abtn" data-open="' + Y.b + '">לכרטיס של ' + a(p(Y.b).he) + "</button></div>");
+      if (Y.i >= Y.q.length) return e = Y.res.filter(Boolean).length, t = Y.res.length, y(Y.a, Y.b, e === t ? -1 : e >= t - 1 ? -.5 : .5), E(), h("game"), void Be("<b>" + e + "</b> מתוך " + t, e === t ? "הפרדתם ביניהם בלי טעות. הזוג הזה יופיע פחות." : "הזוג הזה יחזור, עד שההבדל יהיה ברור מאליו.", '<div class="bx-cards"><button class="abtn" data-open="' + Y.a + '" aria-label="לכרטיס של ' + a(p(Y.a).en.split("·")[0].trim()) + ", " + a(p(Y.a).he) + '">לכרטיס של ' + a(p(Y.a).he) + '</button><button class="abtn" data-open="' + Y.b + '" aria-label="לכרטיס של ' + a(p(Y.b).en.split("·")[0].trim()) + ", " + a(p(Y.b).he) + '">לכרטיס של ' + a(p(Y.b).he) + "</button></div>");
       var e, t;
       Y.ans = !1, l.hidden = !0, Fe();
       var n = Y.q[Y.i],
@@ -21772,6 +21772,10 @@ var MASTERY = function() {
   ROLES.forEach(function(r) {
     BY[r.id] = r
   });
+
+  function cardAria(r) {   /* "to the card" says which role, English first (phase 4c) */
+    return ' aria-label="' + esc("לכרטיס של " + prim(r) + ", " + r.he) + '"'
+  }
 
   function prim(r) {
     return r.en.split("·")[0].trim()
@@ -22932,7 +22936,7 @@ var MASTERY = function() {
       return '<span class="cv-w"><b dir="ltr" lang="en">' + esc(w[0]) + "</b><i>" + esc(w[1]) + "</i></span>"
     }).join('<span class="cv-plus" aria-hidden="true">+</span>') + "</div>" : "";
     var n = lcName(r);
-    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">נכון.</span> ' : '<span class="gx-no">כמעט.</span> השם הוא ') + '<b' + (q.l === "en" ? ' dir="ltr"' : "") + ">" + esc(name) + "</b> " + (q.l === "en" ? say(name, "sm") : "") + "</p>" + words + (q.l === "en" ? '<p class="gy-use" dir="ltr" lang="en">You are ' + art(n) + " <b>" + esc(n) + "</b>." + say("You are " + art(n) + " " + n + ".", "sm") + "</p>" : '<p class="gy-use">' + esc(prim(r)) + " = " + esc(r.he) + "</p>") + '<div class="gx-nb">' + ic(r) + "<span>" + esc(r.he) + ": " + esc(r.anc || "") + '</span><button class="abtn gy-open" data-open="' + r.id + '">לכרטיס</button></div>';
+    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">נכון.</span> ' : '<span class="gx-no">כמעט.</span> השם הוא ') + '<b' + (q.l === "en" ? ' dir="ltr"' : "") + ">" + esc(name) + "</b> " + (q.l === "en" ? say(name, "sm") : "") + "</p>" + words + (q.l === "en" ? '<p class="gy-use" dir="ltr" lang="en">You are ' + art(n) + " <b>" + esc(n) + "</b>." + say("You are " + art(n) + " " + n + ".", "sm") + "</p>" : '<p class="gy-use">' + esc(prim(r)) + " = " + esc(r.he) + "</p>") + '<div class="gx-nb">' + ic(r) + "<span>" + esc(r.he) + ": " + esc(r.anc || "") + '</span><button class="abtn gy-open" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button></div>';
     if (ok && q.l === "en") speak(name);
     if (ok) burst($(".gy-slots", BODY));
     if (!ok && !q.retry) {
@@ -23029,7 +23033,7 @@ var MASTERY = function() {
       fb = $(".gx-fb", BODY);
     fb.hidden = false;
     fb.className = "gx-fb " + (ok ? "ok" : "no");
-    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">נכון.</span>' : '<span class="gx-no">לא הפעם.</span>') + ' <b dir="ltr">' + esc(t[0]) + "</b> = " + esc(t[1]) + '</p><p class="gy-sent sm" dir="ltr" lang="en">' + esc(q.pre) + "<mark>" + esc(q.hit) + "</mark>" + esc(q.post) + " " + say(full, "sm") + '</p><p class="gx-y">' + esc(r.tx[q.i][1]) + '</p><div class="gx-nb">' + ic(r) + "<span><b>" + esc(r.he) + '</b> · <span dir="ltr">' + esc(prim(r)) + '</span></span><button class="abtn gy-open" data-open="' + r.id + '">לכרטיס</button></div>';
+    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">נכון.</span>' : '<span class="gx-no">לא הפעם.</span>') + ' <b dir="ltr">' + esc(t[0]) + "</b> = " + esc(t[1]) + '</p><p class="gy-sent sm" dir="ltr" lang="en">' + esc(q.pre) + "<mark>" + esc(q.hit) + "</mark>" + esc(q.post) + " " + say(full, "sm") + '</p><p class="gx-y">' + esc(r.tx[q.i][1]) + '</p><div class="gx-nb">' + ic(r) + "<span><b>" + esc(r.he) + '</b> · <span dir="ltr">' + esc(prim(r)) + '</span></span><button class="abtn gy-open" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button></div>';
     done(ok, ok ? null : r.id, ok ? 8 : 0)
   });
 
@@ -23087,7 +23091,7 @@ var MASTERY = function() {
     var fb = $(".gx-fb", BODY);
     fb.hidden = false;
     fb.className = "gx-fb " + (ok ? "ok" : "no");
-    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">נכון.</span> ' : '<span class="gx-no">התשובה:</span> ') + "<b>" + esc(r.he) + '</b> · <b dir="ltr">' + esc(prim(r)) + "</b> " + say(prim(r), "sm") + '</p><p class="gy-sent sm" dir="ltr" lang="en">“' + esc(listenText(q)) + '”</p>' + (q.t === "def" ? '<p class="gx-y">' + esc(r.dHe || r.does) + "</p>" : "") + '<div class="gx-nb">' + ic(r) + "<span>" + esc(r.anc || r.he) + '</span><button class="abtn gy-open" data-open="' + r.id + '">לכרטיס</button></div>';
+    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">נכון.</span> ' : '<span class="gx-no">התשובה:</span> ') + "<b>" + esc(r.he) + '</b> · <b dir="ltr">' + esc(prim(r)) + "</b> " + say(prim(r), "sm") + '</p><p class="gy-sent sm" dir="ltr" lang="en">“' + esc(listenText(q)) + '”</p>' + (q.t === "def" ? '<p class="gx-y">' + esc(r.dHe || r.does) + "</p>" : "") + '<div class="gx-nb">' + ic(r) + "<span>" + esc(r.anc || r.he) + '</span><button class="abtn gy-open" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button></div>';
     done(ok, r.id, ok ? 8 : 0)
   });
 
@@ -23263,7 +23267,7 @@ var MASTERY = function() {
 
   function famDetail(r, f) {
     var p = parts(r, f);
-    return '<div class="gy-fd"><div class="gy-fd-h">' + ic(r, "lg") + '<div><b dir="ltr" class="gy-fd-en">' + pattern(p, f) + "</b>" + say(prim(r), "sm") + '<span class="gy-fd-he">' + esc(r.he) + '</span></div></div><p dir="ltr" lang="en" class="gy-fd-d">' + (art(lcName(r)) === "an" ? "An " : "A ") + esc(lcName(r)) + " " + esc(r.dEn || "") + '.</p><p class="gy-fd-dh">' + esc(r.does) + '</p><button class="abtn" data-open="' + r.id + '">לכרטיס המלא</button></div>'
+    return '<div class="gy-fd"><div class="gy-fd-h">' + ic(r, "lg") + '<div><b dir="ltr" class="gy-fd-en">' + pattern(p, f) + "</b>" + say(prim(r), "sm") + '<span class="gy-fd-he">' + esc(r.he) + '</span></div></div><p dir="ltr" lang="en" class="gy-fd-d">' + (art(lcName(r)) === "an" ? "An " : "A ") + esc(lcName(r)) + " " + esc(r.dEn || "") + '.</p><p class="gy-fd-dh">' + esc(r.does) + '</p><button class="abtn" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס המלא</button></div>'
   }
   BODY.addEventListener("click", function(e) {
     if (curMode !== "fam") return;
@@ -23417,7 +23421,7 @@ var MASTERY = function() {
       fb = $(".gx-fb", BODY);
     fb.hidden = false;
     fb.className = "gx-fb " + (ok ? "ok" : "no");
-    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">בדיוק.</span> ' : '<span class="gx-no">המדויק כאן:</span> ') + "<b>" + esc(r.he) + '</b> · <b dir="ltr">' + esc(prim(r)) + "</b></p>" + diff + '<p class="gy-pp-l">הפרומפט המדויק</p><div class="gy-pp" dir="ltr" lang="en">' + esc(en) + " " + say(en, "sm") + '</div><p class="gy-pp-he">' + esc(preciseHE(r)) + '</p><div class="gy-act"><button class="abtn" data-gycopy="' + esc(en) + '">העתקה</button><button class="abtn" data-open="' + r.id + '">לכרטיס</button></div>';
+    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">בדיוק.</span> ' : '<span class="gx-no">המדויק כאן:</span> ') + "<b>" + esc(r.he) + '</b> · <b dir="ltr">' + esc(prim(r)) + "</b></p>" + diff + '<p class="gy-pp-l">הפרומפט המדויק</p><div class="gy-pp" dir="ltr" lang="en">' + esc(en) + " " + say(en, "sm") + '</div><p class="gy-pp-he">' + esc(preciseHE(r)) + '</p><div class="gy-act"><button class="abtn" data-gycopy="' + esc(en) + '">העתקה</button><button class="abtn" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button></div>';
     done(ok, r.id, ok ? 10 : 0)
   });
   O.addEventListener("click", function(e) {
@@ -23569,7 +23573,7 @@ var MASTERY = function() {
     var fb = $(".gx-fb", BODY);
     fb.hidden = false;
     fb.className = "gx-fb " + (ok ? "ok" : ok2 || q.s1 ? "" : "no");
-    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">ניתוח מוצלח.</span>' : ok2 || q.s1 ? '<span class="gx-ok">חצי הצלחה.</span>' : '<span class="gx-no">הפעם לא.</span>') + " השורה הזרה הגיעה מהעולם של <b>" + esc(q.b.he) + '</b> (<span dir="ltr">' + esc(prim(q.b)) + "</span>).</p>" + (c ? '<div class="cv-cfd wh-diff"><div class="cv-cfx"><span>' + esc(q.b.he) + "</span>" + esc(c[1]) + '</div><div class="cv-cfx me"><span>' + esc(a.he) + "</span>" + esc(c[2]) + "</div></div>" : "") + '<p class="gy-pp-l">הפרומפט אחרי התיקון</p><div class="gy-pp" dir="ltr" lang="en">' + esc(healed) + " " + say(healed, "sm") + '</div><p class="gy-pp-he">' + esc(heL) + '</p><div class="gy-act"><button class="abtn" data-gycopy="' + esc(healed) + '">העתקה</button><button class="abtn" data-open="' + a.id + '">לכרטיס</button></div>';
+    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">ניתוח מוצלח.</span>' : ok2 || q.s1 ? '<span class="gx-ok">חצי הצלחה.</span>' : '<span class="gx-no">הפעם לא.</span>') + " השורה הזרה הגיעה מהעולם של <b>" + esc(q.b.he) + '</b> (<span dir="ltr">' + esc(prim(q.b)) + "</span>).</p>" + (c ? '<div class="cv-cfd wh-diff"><div class="cv-cfx"><span>' + esc(q.b.he) + "</span>" + esc(c[1]) + '</div><div class="cv-cfx me"><span>' + esc(a.he) + "</span>" + esc(c[2]) + "</div></div>" : "") + '<p class="gy-pp-l">הפרומפט אחרי התיקון</p><div class="gy-pp" dir="ltr" lang="en">' + esc(healed) + " " + say(healed, "sm") + '</div><p class="gy-pp-he">' + esc(heL) + '</p><div class="gy-act"><button class="abtn" data-gycopy="' + esc(healed) + '">העתקה</button><button class="abtn" data-open="' + a.id + '"' + cardAria(a) + '>לכרטיס</button></div>';
     done(ok, a.id, ok ? 12 : (ok2 || q.s1) ? 6 : 0)
   });
 
@@ -23676,7 +23680,7 @@ var MASTERY = function() {
     fb.hidden = false;
     fb.className = "gx-fb " + (ok ? "ok" : "no");
     var n = lcName(r);
-    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">תפסתם אותו.</span> ' : '<span class="gx-no">מאחורי המסכה:</span> ') + "<b>" + esc(r.he) + '</b> · <b dir="ltr">' + esc(prim(r)) + "</b> " + say(prim(r), "sm") + "</p>" + (q.tells && q.tells.length ? '<p class="gx-y">מה הסגיר אותו: המילים המסומנות בטקסט. ' + esc(r.he) + " מקפיד על " + esc(heJoin(r.std || [])) + ".</p>" : '<p class="gx-y">' + esc(r.he) + " מקפיד על " + esc(heJoin(r.std || [])) + ".</p>") + '<p class="gy-use" dir="ltr" lang="en">In your prompt: You are ' + art(n) + " <b>" + esc(n) + '</b>.</p><div class="gx-nb">' + ic(r) + "<span>" + esc(r.anc || "") + '</span><button class="abtn gy-open" data-open="' + r.id + '">לכרטיס</button></div>';
+    fb.innerHTML = '<p class="gx-v">' + (ok ? '<span class="gx-ok">תפסתם אותו.</span> ' : '<span class="gx-no">מאחורי המסכה:</span> ') + "<b>" + esc(r.he) + '</b> · <b dir="ltr">' + esc(prim(r)) + "</b> " + say(prim(r), "sm") + "</p>" + (q.tells && q.tells.length ? '<p class="gx-y">מה הסגיר אותו: המילים המסומנות בטקסט. ' + esc(r.he) + " מקפיד על " + esc(heJoin(r.std || [])) + ".</p>" : '<p class="gx-y">' + esc(r.he) + " מקפיד על " + esc(heJoin(r.std || [])) + ".</p>") + '<p class="gy-use" dir="ltr" lang="en">In your prompt: You are ' + art(n) + " <b>" + esc(n) + '</b>.</p><div class="gx-nb">' + ic(r) + "<span>" + esc(r.anc || "") + '</span><button class="abtn gy-open" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button></div>';
     done(ok, r.id, ok ? 12 : 2)
   });
 
@@ -23716,7 +23720,7 @@ var MASTERY = function() {
     };
     BODY.innerHTML = kind("mic", "ראיון") + '<div class="gy-clue">' + ic(r, "lg") + '<div><b class="gy-clue-n" dir="ltr">' + esc(prim(r)) + "</b>" + say(prim(r), "sm") + '<span class="gy-clue-a">' + esc(r.he) + '</span></div></div><div class="gy-log" aria-live="polite"></div><p class="gy-pp-l">לשאול:</p><div class="gy-qs">' + IVQ.map(function(q, i) {
       return '<button class="gy-q" data-givq="' + i + '"><b dir="ltr">' + esc(q[0]) + "</b><small>" + esc(q[1]) + "</small></button>"
-    }).join("") + '</div><div class="gy-act"><button class="abtn" data-open="' + r.id + '">לכרטיס</button><button class="abtn" data-givnew>לראיין מישהו אחר</button></div>'
+    }).join("") + '</div><div class="gy-act"><button class="abtn" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button><button class="abtn" data-givnew>לראיין מישהו אחר</button></div>'
   }
 
   function ivPrompt(r, q) {
@@ -23834,7 +23838,7 @@ var MASTERY = function() {
   function radioPlayer() {
     var r = RD.list[RD.i];
     if (!r) return;
-    BODY.innerHTML = kind("radio", "רדיו תפקידים") + '<div class="gy-radio"><div class="gy-rnow">' + ic(r, "xl") + '<b class="gy-ren" dir="ltr">' + esc(prim(r)) + '</b><span class="gy-rhe">' + esc(r.he) + '</span><p class="gy-rline" dir="ltr" lang="en" aria-live="polite"></p></div><div class="gy-rbar"><u style="width:' + Math.round((RD.i + 1) / RD.list.length * 100) + '%"></u></div><p class="gy-rcount">' + (RD.i + 1) + " מתוך " + RD.list.length + '</p><div class="gy-rctl"><button class="gx-x" data-grc="prev" aria-label="הקודם">' + I.prev + '</button><button class="gy-rpp" data-grc="pp" aria-label="' + (RD.on ? "עצירה" : "השמעה") + '">' + (RD.on ? I.pause : I.play) + '</button><button class="gx-x" data-grc="next" aria-label="הבא">' + I.next + '</button></div><div class="gy-act"><button class="abtn" data-open="' + r.id + '">לכרטיס</button><button class="abtn" data-grc="list">רשימה אחרת</button></div></div>'
+    BODY.innerHTML = kind("radio", "רדיו תפקידים") + '<div class="gy-radio"><div class="gy-rnow">' + ic(r, "xl") + '<b class="gy-ren" dir="ltr">' + esc(prim(r)) + '</b><span class="gy-rhe">' + esc(r.he) + '</span><p class="gy-rline" dir="ltr" lang="en" aria-live="polite"></p></div><div class="gy-rbar"><u style="width:' + Math.round((RD.i + 1) / RD.list.length * 100) + '%"></u></div><p class="gy-rcount">' + (RD.i + 1) + " מתוך " + RD.list.length + '</p><div class="gy-rctl"><button class="gx-x" data-grc="prev" aria-label="הקודם">' + I.prev + '</button><button class="gy-rpp" data-grc="pp" aria-label="' + (RD.on ? "עצירה" : "השמעה") + '">' + (RD.on ? I.pause : I.play) + '</button><button class="gx-x" data-grc="next" aria-label="הבא">' + I.next + '</button></div><div class="gy-act"><button class="abtn" data-open="' + r.id + '"' + cardAria(r) + '>לכרטיס</button><button class="abtn" data-grc="list">רשימה אחרת</button></div></div>'
   }
 
   function sleep(ms, tok) {
@@ -23979,7 +23983,7 @@ var MASTERY = function() {
       });
       return '<div class="gy-hf"><span class="gy-hfn">' + esc(FAMS[f].n) + '</span><div class="gy-hd">' + rr.map(function(r) {
         var s = strength(r.id, mapLang);
-        return '<button class="gy-dot s' + s + '" data-open="' + r.id + '" title="' + esc(r.he + " · " + prim(r)) + '" aria-label="' + esc(r.he + ": " + s + " מתוך 5") + '"></button>'
+        return '<button class="gy-dot s' + s + '" data-open="' + r.id + '" title="' + esc(r.he + " · " + prim(r)) + '" aria-label="' + esc(prim(r) + ", " + r.he + ": " + s + " מתוך 5") + '"></button>'
       }).join("") + "</div></div>"
     }).join("") + '</div><div class="gy-legend" aria-hidden="true"><span><i class="gy-dot s0"></i>עוד לא</span><span><i class="gy-dot s2"></i>מתחזק</span><span><i class="gy-dot s4"></i>חזק</span></div><div class="gy-act col"><button class="go" data-gy="build:weak">לבנות את 5 החלשים שלי</button><button class="abtn" data-gym="blitz">בליץ 60 שניות</button></div><section class="bst gy-sec"><h3 class="bst-h">שמירה וגיבוי לקובץ</h3><p class="bst-sub" data-dgstat></p><div class="gy-act"><button class="go" type="button" data-dgopen>גיבוי ושחזור</button></div></section><section class="bst gy-sec"><h3 class="bst-h">גיבוי והעברת התקדמות</h3><p class="bst-sub">מעבירים את כל ההתקדמות בין הגרסה שבתוך Claude לבין האפליקציה המותקנת: מעתיקים קוד כאן, ומדביקים אותו בגרסה השנייה.</p><div class="gy-act"><button class="go" data-gbk="copy">העתקת קוד גיבוי</button></div><textarea class="gy-bk" dir="ltr" rows="3" placeholder="RW1:… או ROLES1:…" aria-label="קוד גיבוי"></textarea><div class="gy-act"><button class="abtn" data-gbk="load">שחזור מהקוד</button></div></section>'
   }
@@ -26426,6 +26430,86 @@ if(window.renderHome)try{renderHome()}catch(e){}
 
   window.MCHECK = { banner: banner, status: status, open: open, state: function() { return S; }, SIZE: SIZE, MIN_MET: MIN_MET };
   changed();
+})();
+</script>
+<script>
+/* src/lang.js */
+/* Screen readers (phase 4c). A screen reader picks its voice by the lang of the element: in this Hebrew page, English
+   outside lang="en" is read by the Hebrew voice. The app writes a great deal of English into the page as it goes
+   (role names, prompts, words, tiles), so this marks it as it appears: an element whose whole text has an English
+   word and no Hebrew gets lang="en", on the highest such element under anything that already says its language.
+   It only adds lang to elements, so nothing moves on the screen. What it marks has data-al, and the mark comes off
+   again if Hebrew is later written into that element. */
+(function() {
+  var HE = /[֐-׿]/,
+    EN = /[A-Za-z]{3,}/,
+    SKIP = { SCRIPT: 1, STYLE: 1, TITLE: 1, TEXTAREA: 1, NOSCRIPT: 1 };
+
+  function hebrew(e, memo) {
+    if (memo.has(e)) return memo.get(e);
+    var h = HE.test(e.textContent || "");
+    memo.set(e, h);
+    return h
+  }
+
+  function scan(root, memo) {
+    if (!root || !root.ownerDocument && root !== document) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT),
+      n, todo = [];
+    while ((n = w.nextNode())) {
+      var t = n.nodeValue;
+      if (!EN.test(t) || HE.test(t)) continue;
+      var p = n.parentNode;
+      if (!p || p.nodeType !== 1 || SKIP[p.tagName.toUpperCase()]) continue;
+      var top = null;
+      for (var e = p; e && e.nodeType === 1 && e !== document.body && e !== document.documentElement; e = e.parentNode) {
+        if (e.hasAttribute("lang") && !e.hasAttribute("data-al")) {
+          if (e.getAttribute("lang") === "en") top = null;   /* already English */
+          break
+        }
+        if (hebrew(e, memo)) break;
+        top = e
+      }
+      if (top && !top.hasAttribute("lang")) todo.push(top)
+    }
+    todo.forEach(function(e) {
+      e.setAttribute("lang", "en");
+      e.setAttribute("data-al", "")
+    })
+  }
+
+  function unmark(e, memo) {   /* a marked element that now has Hebrew in it */
+    for (; e && e.nodeType === 1; e = e.parentNode)
+      if (e.hasAttribute("data-al")) {
+        if (hebrew(e, memo)) {
+          e.removeAttribute("lang");
+          e.removeAttribute("data-al");
+          scan(e, memo)   /* the English parts inside it get their own mark */
+        }
+        return
+      }
+  }
+
+  function start() {
+    scan(document.body, new Map());
+    new MutationObserver(function(list) {
+      var memo = new Map();
+      list.forEach(function(m) {
+        var t = m.target.nodeType === 1 ? m.target : m.target.parentNode;
+        unmark(t, memo);
+        if (m.type === "characterData") scan(t, memo);
+        else m.addedNodes.forEach(function(a) {
+          if (a.nodeType === 1) scan(a, memo);
+          else if (a.nodeType === 3 && a.parentNode) scan(a.parentNode, memo)
+        })
+      })
+    }).observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    })
+  }
+  document.body ? start() : document.addEventListener("DOMContentLoaded", start)
 })();
 </script>
 <script>

@@ -73,7 +73,8 @@ SMALL = r"""() => { const out = [];
   document.querySelectorAll('button,[role=button],a,input,select').forEach(e => {
     const r = e.getBoundingClientRect(); if (!r.width || !r.height || e.closest('[hidden]')) return;
     const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none') return;
-    const m = e.closest('.rv-seg') ? r.height : Math.min(r.width, r.height);   // the card's 11 progress bars share the width (phase 4b)
+    const w = e.offsetWidth || r.width, h = e.offsetHeight || r.height;   // the size in the layout, not shrunk by a press effect
+    const m = e.closest('.rv-seg') ? h : Math.min(w, h);   // the card's 11 progress bars share the width (phase 4b)
     if (m < 44) out.push([Math.round(m), (e.id ? '#' + e.id : '') + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(' ').filter(Boolean).slice(0, 2).join('.') + ' ' + (e.getAttribute('aria-label') || e.textContent.trim()).slice(0, 18)]);
   }); return out; }"""
 # text contrast (phase 4a): every piece of text on screen against the colour behind it, with the opacity of the element
@@ -105,12 +106,35 @@ CONTRAST = r"""() => { const out = [];
     const size = parseFloat(s.fontSize), large = size >= 24 || (parseInt(s.fontWeight) >= 700 && size >= 18.66);
     if (ratio < (large ? 3 : 4.5)) out.push([Math.round(ratio * 100) / 100, el.tagName.toLowerCase() + '.' + String(typeof el.className === 'string' ? el.className : '').split(' ').filter(Boolean).slice(0, 2).join('.') + ' "' + txt.slice(0, 24) + '"']);
   }); return out; }"""
+# screen readers (phase 4c): English text must sit inside lang="en", or a Hebrew voice reads it; Hebrew must not sit
+# inside lang="en"; and every control that opens a role says its English name. A text counts as English when it has a
+# word of 3+ Latin letters and no Hebrew, and its element has no Hebrew either: an English word inside a Hebrew
+# sentence ("כתוב <b>policy</b> ברורה") is read with the sentence, as it is when the sentence has no markup.
+SR = r"""() => { const out = [];
+  const desc = e => e.tagName.toLowerCase() + '.' + String(typeof e.className === 'string' ? e.className : (e.className && e.className.baseVal) || '').split(' ').filter(Boolean).slice(0, 2).join('.');
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const t = n.textContent.trim(), he = /[֐-׿]/.test(t); if (!he && !/[A-Za-z]{3,}/.test(t)) continue;
+    const el = n.parentElement; if (!el || el.closest('[hidden], script, style, [aria-hidden=true], title')) continue;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    const lang = (el.closest('[lang]') || document.documentElement).getAttribute('lang');
+    if (!he && lang !== 'en' && !/[֐-׿]/.test(el.textContent)) out.push('text ' + desc(el.parentElement) + ' > ' + desc(el) + ' "' + t.slice(0, 26) + '"');
+    if (he && lang === 'en') out.push('hebrew in English ' + desc(el.parentElement) + ' > ' + desc(el) + ' "' + t.slice(0, 26) + '"');
+  }
+  document.querySelectorAll('[data-open], [data-rid], [data-stpick], [data-r], [data-dn]').forEach(e => {
+    if (e.closest('[hidden], [aria-hidden=true]') || !e.matches('button, a, [role=button], [tabindex], circle')) return;
+    const r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const name = (e.getAttribute('aria-label') || (e.querySelector('title') || {}).textContent || e.textContent || '').trim();
+    const id = e.dataset.open || e.dataset.rid || e.dataset.stpick || e.dataset.r, role = id && window.ROLES && ROLES.find(x => x.id === id);
+    const ok = role ? name.toLowerCase().indexOf(role.en.split('·')[0].trim().toLowerCase()) >= 0 : /[A-Za-z]{3,}/.test(name);
+    if (!ok) out.push('name ' + desc(e) + ' "' + name.slice(0, 30) + '"');
+  }); return out; }"""
 LS_ALL = "() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; }"
 
 
 class Tour:
     def __init__(self, pg):
-        self.pg, self.errors, self.console, self.small, self.lowc = pg, [], [], {}, {}
+        self.pg, self.errors, self.console, self.small, self.lowc, self.sr = pg, [], [], {}, {}, {}
         pg.on("pageerror", lambda e: self.errors.append(str(e)))
         pg.on("console", self.on_console)
         self.missing = []   # files the page asked for and did not get
@@ -178,6 +202,8 @@ class Tour:
             self.small[what] = min(size, self.small.get(what, 99))
         for ratio, what in await self.pg.evaluate(CONTRAST):
             self.lowc[what] = min(ratio, self.lowc.get(what, 99))
+        for what in await self.pg.evaluate(SR):
+            self.sr.setdefault(what.split(' "')[0], what)
 
     async def no_sideways(self, where):
         sw = await self.pg.evaluate("() => document.documentElement.scrollWidth")
@@ -776,6 +802,9 @@ async def main():
             TOUR_SMALL.update(t.small)
             low = sorted((r, w) for w, r in t.lowc.items())
             check("tour: every text on screen has enough contrast (4.5:1, large text 3:1)", not low, " | ".join(f"{r} {w}" for r, w in low[:6]))
+            sr = sorted(t.sr.values())
+            json.dump(sr, open(os.environ["SR_DUMP"], "w"), ensure_ascii=False, indent=0) if os.environ.get("SR_DUMP") else None
+            check("tour: a screen reader reads English in English, and every role control says its English name", not sr, " | ".join(sr[:6]))
             check("tour: no page errors", not t.errors, " | ".join(t.errors)[:400])
             check("tour: no console errors", not t.console, " | ".join(t.console)[:400])
             check("tour: every file the page asks for exists", not t.missing, " | ".join(t.missing)[:300])
