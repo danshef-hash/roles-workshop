@@ -58,3 +58,16 @@ html.lr-on body{overflow:hidden}
 .ht-deep{width:100%;min-height:46px;margin:4px 0 6px}
 .ht-legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13.5px;line-height:1.5;margin:6px 0 14px}
 .ht-legend b{color:var(--muted)}
+/* the 7 principles at the top of the foundations (phase 2) */
+.lr-pr{margin:6px 0 18px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-l);background:var(--surface)}
+.lr-pr-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.lr-pr-h .lr-h2{margin:0}
+.lr-pr-h span{font-size:13px;font-weight:600;color:var(--muted)}
+.lr-pr>p{margin:6px 0 10px;font-size:14px;color:var(--muted);line-height:1.5}
+.lr-prl{display:flex;flex-direction:column;gap:6px}
+.lr-pri{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r-m);background:var(--surface-2);color:var(--text);font:inherit;font-size:15px;text-align:start;cursor:pointer}
+.lr-pri span{flex:none;width:26px;text-align:center}
+.lr-pri.dn{color:var(--muted)}
+.lr-pri.dn span{color:var(--star-t);font-weight:700}
+.lr-lh{margin:4px 0 8px}
+.lr-h2{font-size:18px;font-weight:700;line-height:1.3}

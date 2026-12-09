@@ -1840,17 +1840,6 @@
         I += '<span class="d' + (u(D) ? " on" : "") + (D === e ? " td" : "") + '" title="' + (u(D) ? "תרגלתם" : "לא תרגלתם") + '"><i aria-hidden="true">🔥</i>' + ["א", "ב", "ג", "ד", "ה", "ו", "ש"][f(D).getDay()] + "</span>"
       }
       A += '<div class="streak"><div class="wk" aria-label="השבוע האחרון">' + I + '</div><span class="sk">' + (r ? "<b>" + r + "</b> " + (1 === r ? "יום" : "ימים") + " ברצף" : "תרגלו היום כדי להתחיל רצף") + "</span></div>", A += (window.DAILY ? DAILY.steps(ht) : "") + "</section>";
-      var F = o("lessons", {}),
-        B = LESSONS.filter(function(e) {
-          return F[e.id]
-        }).length,
-        U = LESSONS.filter(function(e) {
-          return !F[e.id]
-        })[0];
-      A += '<section class="blk lessons"><div class="blk-h"><h3>עקרונות: 7 שיעורים של דקה</h3><span class="ls-n">' + B + ' מתוך 7</span></div><p class="ls-sub">העקרונות שמאחורי כל התפקידים: מתי תפקיד עוזר, ומה באמת משנה את הפלט.</p><div class="ls-list">' + LESSONS.map(function(e, t) {
-        var n = !!F[e.id];
-        return '<button class="ls-row' + (n ? " done" : "") + (U && U.id === e.id ? " next" : "") + '" data-lesson="' + t + '"><span class="ls-ic" aria-hidden="true">' + (n ? "✓" : e.i) + '</span><span class="ls-t">' + a(e.t) + "</span>" + ht + "</button>"
-      }).join("") + "</div></section>";
       var lc = [0, 0, 0, 0];
       ROLES.forEach(function(e) {
         lc[q[e.id].lv]++
@@ -1919,7 +1908,18 @@
     }), n.addEventListener("click", function(e) {
       var t = e.target.closest("[data-lesson]");
       t && de("lesson", y(+t.dataset.lesson))
-    }, !0), ie.addEventListener("click", function(e) {
+    }, !0), window.openPrinciple = function(e) {   /* the 7 principles now open from the foundations (learn.js) */
+      de("lesson", y(e))
+    }, window.__principles = function() {
+      var e = o("lessons", {});
+      return LESSONS.map(function(t) {
+        return {
+          i: t.i,
+          t: t.t,
+          done: !!e[t.id]
+        }
+      })
+    }, ie.addEventListener("click", function(e) {
       var a = e.target.closest("[data-la]");
       if (a) {
         var n = +a.dataset.li,

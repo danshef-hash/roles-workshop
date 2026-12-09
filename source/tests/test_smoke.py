@@ -107,10 +107,10 @@ class Tour:
         return await self.pg.evaluate("s => { const e = document.querySelector(s); return e ? e.innerText.trim() : ''; }", sel)
 
     async def open_layers(self):
-        return await self.pg.evaluate("() => ['#sheet', '#rview', '#gx', '#gym', '#lrn', '#jrn', '#dw'].filter(s => { const e = document.querySelector(s); return e && !e.hidden; })")
+        return await self.pg.evaluate("() => ['#sheet', '#rview', '#gx', '#gym', '#lrn', '#jrn', '#dw', '#mc'].filter(s => { const e = document.querySelector(s); return e && !e.hidden; })")
 
     CLOSE = [("#rview", "#rview .rv-x"), ("#gx", "#gx .gx-x"), ("#gym", "#gym .gy-x"), ("#lrn", "#lrn .lr-x"),
-             ("#jrn", "#jrn .jr-x"), ("#sheet", "#sheetBg"), ("#dw", "#dw .dw-x")]
+             ("#jrn", "#jrn .jr-x"), ("#sheet", "#sheet [data-close]"), ("#sheet", "#sheetBg"), ("#dw", "#dw .dw-x"), ("#mc", "#mc .mc-x")]
 
     async def close_all(self, keep=()):
         """close whatever is open (except the layers in keep): Escape first, then each layer's own close button"""
@@ -236,9 +236,7 @@ async def tour(t, skip=()):
         await t.tap("#sheet [data-open]")
         check("home: a role in that list opens its card", await t.visible("#rview"))
         await t.close_all()
-        await t.tap("[data-lesson]")
-        check("home: a principle opens", bool(await t.open_layers()))
-        await t.close_all()
+        check("home: the 7 principles are no longer a separate list on home", await pg.locator('section[data-sec="home"] [data-lesson]').count() == 0)
         check("home: everything closes again", not await t.open_layers(), ", ".join(await t.open_layers()))
 
     async def bank():
@@ -411,6 +409,14 @@ async def tour(t, skip=()):
         await open_more(t)
         await t.tap("#lrEntry")
         check("foundations: opens", await t.visible("#lrn"))
+        check("foundations: the 7 principles come first", await pg.locator("#lrn .lr-pr [data-pr]").count() == 7)
+        await t.tap('#lrn [data-pr="0"]')
+        check("foundations: a principle opens in a sheet over the foundations", await t.visible("#sheet") and await t.visible("#lrn"))
+        await t.tap("#sheet [data-la]")
+        done = await pg.evaluate("() => Object.keys(JSON.parse(localStorage.getItem('ra:lessons') || '{}')).length")
+        await t.tap("#sheet .ls-nav .abtn[data-close]")
+        await t.wait(400)
+        check("foundations: answering it ticks it on the foundations page", done >= 1 and "1 מתוך 7" in await t.text("#lrn .lr-pr-h"), await t.text("#lrn .lr-pr-h"))
         lessons = await pg.locator("#lrn [data-ls]").count()
         check("foundations: lists its lessons", lessons > 0, f"{lessons} lessons")
         said = readme_number(r"\((\d+) שיעורים")

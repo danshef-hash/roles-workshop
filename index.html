@@ -13626,6 +13626,19 @@ html.lr-on body{overflow:hidden}
 .ht-deep{width:100%;min-height:46px;margin:4px 0 6px}
 .ht-legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13.5px;line-height:1.5;margin:6px 0 14px}
 .ht-legend b{color:var(--muted)}
+/* the 7 principles at the top of the foundations (phase 2) */
+.lr-pr{margin:6px 0 18px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-l);background:var(--surface)}
+.lr-pr-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.lr-pr-h .lr-h2{margin:0}
+.lr-pr-h span{font-size:13px;font-weight:600;color:var(--muted)}
+.lr-pr>p{margin:6px 0 10px;font-size:14px;color:var(--muted);line-height:1.5}
+.lr-prl{display:flex;flex-direction:column;gap:6px}
+.lr-pri{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r-m);background:var(--surface-2);color:var(--text);font:inherit;font-size:15px;text-align:start;cursor:pointer}
+.lr-pri span{flex:none;width:26px;text-align:center}
+.lr-pri.dn{color:var(--muted)}
+.lr-pri.dn span{color:var(--star-t);font-weight:700}
+.lr-lh{margin:4px 0 8px}
+.lr-h2{font-size:18px;font-weight:700;line-height:1.3}
 </style>
 <style>
 /* src/journey.css */
@@ -19866,17 +19879,6 @@ var MASTERY = function() {
         I += '<span class="d' + (u(D) ? " on" : "") + (D === e ? " td" : "") + '" title="' + (u(D) ? "תרגלתם" : "לא תרגלתם") + '"><i aria-hidden="true">🔥</i>' + ["א", "ב", "ג", "ד", "ה", "ו", "ש"][f(D).getDay()] + "</span>"
       }
       A += '<div class="streak"><div class="wk" aria-label="השבוע האחרון">' + I + '</div><span class="sk">' + (r ? "<b>" + r + "</b> " + (1 === r ? "יום" : "ימים") + " ברצף" : "תרגלו היום כדי להתחיל רצף") + "</span></div>", A += (window.DAILY ? DAILY.steps(ht) : "") + "</section>";
-      var F = o("lessons", {}),
-        B = LESSONS.filter(function(e) {
-          return F[e.id]
-        }).length,
-        U = LESSONS.filter(function(e) {
-          return !F[e.id]
-        })[0];
-      A += '<section class="blk lessons"><div class="blk-h"><h3>עקרונות: 7 שיעורים של דקה</h3><span class="ls-n">' + B + ' מתוך 7</span></div><p class="ls-sub">העקרונות שמאחורי כל התפקידים: מתי תפקיד עוזר, ומה באמת משנה את הפלט.</p><div class="ls-list">' + LESSONS.map(function(e, t) {
-        var n = !!F[e.id];
-        return '<button class="ls-row' + (n ? " done" : "") + (U && U.id === e.id ? " next" : "") + '" data-lesson="' + t + '"><span class="ls-ic" aria-hidden="true">' + (n ? "✓" : e.i) + '</span><span class="ls-t">' + a(e.t) + "</span>" + ht + "</button>"
-      }).join("") + "</div></section>";
       var lc = [0, 0, 0, 0];
       ROLES.forEach(function(e) {
         lc[q[e.id].lv]++
@@ -19945,7 +19947,18 @@ var MASTERY = function() {
     }), n.addEventListener("click", function(e) {
       var t = e.target.closest("[data-lesson]");
       t && de("lesson", y(+t.dataset.lesson))
-    }, !0), ie.addEventListener("click", function(e) {
+    }, !0), window.openPrinciple = function(e) {   /* the 7 principles now open from the foundations (learn.js) */
+      de("lesson", y(e))
+    }, window.__principles = function() {
+      var e = o("lessons", {});
+      return LESSONS.map(function(t) {
+        return {
+          i: t.i,
+          t: t.t,
+          done: !!e[t.id]
+        }
+      })
+    }, ie.addEventListener("click", function(e) {
       var a = e.target.closest("[data-la]");
       if (a) {
         var n = +a.dataset.li,
@@ -25126,6 +25139,15 @@ var MASTERY = function() {
     SC.scrollTop = 0
   }
 
+  /* a principle read in the sheet: tick it on the hub without moving the scroll */
+  document.addEventListener("actchange", function() {
+    if (!O.hidden && cur && cur[0] === learnHub) {
+      var y = SC.scrollTop;
+      learnHub();
+      SC.scrollTop = y
+    }
+  });
+
   function back() {
     if (!stack.length) {
       close();
@@ -25201,13 +25223,28 @@ var MASTERY = function() {
     }).length
   }
 
+  /* the 7 principles (they were on home): one minute each, in a sheet, before the lessons */
+  function principles() {
+    var P = window.__principles ? window.__principles() : [];
+    if (!P.length) return "";
+    var n = P.filter(function(p) { return p.done; }).length;
+    return '<section class="lr-pr"><div class="lr-pr-h"><h2 class="lr-h2">7 העקרונות בקצרה</h2><span>' + n + " מתוך " + P.length + '</span></div><p>דקה לכל עיקרון: מתי תפקיד עוזר, ומה באמת משנה את הפלט.</p><div class="lr-prl">' + P.map(function(p, i) {
+      return '<button class="lr-pri' + (p.done ? " dn" : "") + '" data-pr="' + i + '"><span aria-hidden="true">' + (p.done ? "✓" : p.i) + "</span>" + esc(p.t) + "</button>";
+    }).join("") + "</div></section>";
+  }
+
   function learnHub() {
     NUM.textContent = doneN() + "/" + L.length;
     var p = Math.round(100 * doneN() / L.length);
-    BODY.innerHTML = '<h1 class="lr-h1">יסודות התפקידים</h1><p class="lr-sub">למה תפקיד בפרומפט עובד, מתי הוא לא עובד, ואיך משתמשים באטלס כמו איש מקצוע. שמונה שיעורים, ובכל אחד דוגמאות, תרגיל "חשבו רגע" ובדיקה עצמית.</p><div class="lr-bar" aria-hidden="true"><u style="width:' + p + '%"></u></div><div class="lr-list">' +
+    BODY.innerHTML = '<h1 class="lr-h1">יסודות התפקידים</h1><p class="lr-sub">למה תפקיד בפרומפט עובד, מתי הוא לא עובד, ואיך משתמשים באטלס כמו איש מקצוע. קודם 7 העקרונות בקצרה, ואחר כך שמונה שיעורים, ובכל אחד דוגמאות, תרגיל "חשבו רגע" ובדיקה עצמית.</p>' + principles() + '<h2 class="lr-h2 lr-lh">השיעורים</h2><div class="lr-bar" aria-hidden="true"><u style="width:' + p + '%"></u></div><div class="lr-list">' +
       L.map(function(l, i) {
         return '<button class="lr-item' + (S.done[l.id] ? " dn" : "") + '" data-ls="' + i + '"><span class="lr-num">' + (S.done[l.id] ? "✓" : (i + 1)) + '</span><span class="lr-it"><b>' + esc(l.t) + '</b><small>' + esc(l.o) + '</small></span><span class="lr-m">' + l.m + ' דק׳</span></button>'
       }).join("") + '</div>';
+    $$("[data-pr]", BODY).forEach(function(b) {
+      b.addEventListener("click", function() {
+        if (window.openPrinciple) window.openPrinciple(+b.dataset.pr)
+      })
+    });
     $$("[data-ls]", BODY).forEach(function(b) {
       b.addEventListener("click", function() {
         show(lesson, +b.dataset.ls, true)

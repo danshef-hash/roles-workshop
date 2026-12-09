@@ -1063,6 +1063,15 @@
     SC.scrollTop = 0
   }
 
+  /* a principle read in the sheet: tick it on the hub without moving the scroll */
+  document.addEventListener("actchange", function() {
+    if (!O.hidden && cur && cur[0] === learnHub) {
+      var y = SC.scrollTop;
+      learnHub();
+      SC.scrollTop = y
+    }
+  });
+
   function back() {
     if (!stack.length) {
       close();
@@ -1138,13 +1147,28 @@
     }).length
   }
 
+  /* the 7 principles (they were on home): one minute each, in a sheet, before the lessons */
+  function principles() {
+    var P = window.__principles ? window.__principles() : [];
+    if (!P.length) return "";
+    var n = P.filter(function(p) { return p.done; }).length;
+    return '<section class="lr-pr"><div class="lr-pr-h"><h2 class="lr-h2">7 העקרונות בקצרה</h2><span>' + n + " מתוך " + P.length + '</span></div><p>דקה לכל עיקרון: מתי תפקיד עוזר, ומה באמת משנה את הפלט.</p><div class="lr-prl">' + P.map(function(p, i) {
+      return '<button class="lr-pri' + (p.done ? " dn" : "") + '" data-pr="' + i + '"><span aria-hidden="true">' + (p.done ? "✓" : p.i) + "</span>" + esc(p.t) + "</button>";
+    }).join("") + "</div></section>";
+  }
+
   function learnHub() {
     NUM.textContent = doneN() + "/" + L.length;
     var p = Math.round(100 * doneN() / L.length);
-    BODY.innerHTML = '<h1 class="lr-h1">יסודות התפקידים</h1><p class="lr-sub">למה תפקיד בפרומפט עובד, מתי הוא לא עובד, ואיך משתמשים באטלס כמו איש מקצוע. שמונה שיעורים, ובכל אחד דוגמאות, תרגיל "חשבו רגע" ובדיקה עצמית.</p><div class="lr-bar" aria-hidden="true"><u style="width:' + p + '%"></u></div><div class="lr-list">' +
+    BODY.innerHTML = '<h1 class="lr-h1">יסודות התפקידים</h1><p class="lr-sub">למה תפקיד בפרומפט עובד, מתי הוא לא עובד, ואיך משתמשים באטלס כמו איש מקצוע. קודם 7 העקרונות בקצרה, ואחר כך שמונה שיעורים, ובכל אחד דוגמאות, תרגיל "חשבו רגע" ובדיקה עצמית.</p>' + principles() + '<h2 class="lr-h2 lr-lh">השיעורים</h2><div class="lr-bar" aria-hidden="true"><u style="width:' + p + '%"></u></div><div class="lr-list">' +
       L.map(function(l, i) {
         return '<button class="lr-item' + (S.done[l.id] ? " dn" : "") + '" data-ls="' + i + '"><span class="lr-num">' + (S.done[l.id] ? "✓" : (i + 1)) + '</span><span class="lr-it"><b>' + esc(l.t) + '</b><small>' + esc(l.o) + '</small></span><span class="lr-m">' + l.m + ' דק׳</span></button>'
       }).join("") + '</div>';
+    $$("[data-pr]", BODY).forEach(function(b) {
+      b.addEventListener("click", function() {
+        if (window.openPrinciple) window.openPrinciple(+b.dataset.pr)
+      })
+    });
     $$("[data-ls]", BODY).forEach(function(b) {
       b.addEventListener("click", function() {
         show(lesson, +b.dataset.ls, true)
