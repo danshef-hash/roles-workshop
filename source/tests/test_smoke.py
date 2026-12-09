@@ -76,12 +76,41 @@ SMALL = r"""() => { const out = [];
     const m = Math.min(r.width, r.height);
     if (m < 48) out.push([Math.round(m), (e.id ? '#' + e.id : '') + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(' ').filter(Boolean).slice(0, 2).join('.') + ' ' + (e.getAttribute('aria-label') || e.textContent.trim()).slice(0, 18)]);
   }); return out; }"""
+# text contrast (phase 4a): every piece of text on screen against the colour behind it, with the opacity of the element
+# and its parents. 4.5:1, or 3:1 for large text (24px, or 18.66px bold). Left out: disabled controls (WCAG does not ask
+# them to meet a contrast), aria-hidden decoration, emoji on their own, text in the middle of an animation, and text on
+# a background picture or gradient (no single colour to measure against).
+CONTRAST = r"""() => { const out = [];
+  const parse = c => { const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(',').map(x => parseFloat(x)); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
+  const lum = c => { const f = x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const over = (t, b) => [t[0] * t[3] + b[0] * (1 - t[3]), t[1] * t[3] + b[1] * (1 - t[3]), t[2] * t[3] + b[2] * (1 - t[3]), 1];
+  const page = parse(getComputedStyle(document.body).backgroundColor) || [6, 20, 48, 1];
+  document.querySelectorAll('body *').forEach(el => {
+    const txt = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+    if (!txt || !/[\p{L}\p{N}]/u.test(txt)) return;                                   // no text, or emoji and signs only
+    if (el.closest('[hidden], [aria-hidden=true], :disabled, [aria-disabled=true], script, style')) return;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const s = getComputedStyle(el); if (s.visibility === 'hidden' || s.display === 'none') return;
+    let op = 1, layers = [], img = false, moving = false;
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+      const es = getComputedStyle(e); op *= parseFloat(es.opacity);
+      if (e.getAnimations && e.getAnimations().some(a => a.playState === 'running')) moving = true;
+      if (!layers.done) { if (es.backgroundImage !== 'none') img = true; const c = parse(es.backgroundColor); if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) layers.done = true; } }
+    }
+    if (moving || img || op < 0.05) return;
+    let bg = page; for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg);
+    const c = parse(s.color); if (!c) return;
+    const fg = over([c[0], c[1], c[2], c[3] * op], bg);
+    const L1 = lum(fg), L2 = lum(bg), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    const size = parseFloat(s.fontSize), large = size >= 24 || (parseInt(s.fontWeight) >= 700 && size >= 18.66);
+    if (ratio < (large ? 3 : 4.5)) out.push([Math.round(ratio * 100) / 100, el.tagName.toLowerCase() + '.' + String(typeof el.className === 'string' ? el.className : '').split(' ').filter(Boolean).slice(0, 2).join('.') + ' "' + txt.slice(0, 24) + '"']);
+  }); return out; }"""
 LS_ALL = "() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); } return o; }"
 
 
 class Tour:
     def __init__(self, pg):
-        self.pg, self.errors, self.console, self.small = pg, [], [], {}
+        self.pg, self.errors, self.console, self.small, self.lowc = pg, [], [], {}, {}
         pg.on("pageerror", lambda e: self.errors.append(str(e)))
         pg.on("console", self.on_console)
         self.missing = []   # files the page asked for and did not get
@@ -147,6 +176,8 @@ class Tour:
     async def note_small(self):
         for size, what in await self.pg.evaluate(SMALL):
             self.small[what] = min(size, self.small.get(what, 99))
+        for ratio, what in await self.pg.evaluate(CONTRAST):
+            self.lowc[what] = min(ratio, self.lowc.get(what, 99))
 
     async def no_sideways(self, where):
         sw = await self.pg.evaluate("() => document.documentElement.scrollWidth")
@@ -737,6 +768,8 @@ async def main():
             await tour(t)
             await t.wait(600)
             TOUR_SMALL.update(t.small)
+            low = sorted((r, w) for w, r in t.lowc.items())
+            check("tour: every text on screen has enough contrast (4.5:1, large text 3:1)", not low, " | ".join(f"{r} {w}" for r, w in low[:6]))
             check("tour: no page errors", not t.errors, " | ".join(t.errors)[:400])
             check("tour: no console errors", not t.console, " | ".join(t.console)[:400])
             check("tour: every file the page asks for exists", not t.missing, " | ".join(t.missing)[:300])

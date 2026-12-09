@@ -11,17 +11,25 @@ both builds), and with reduced motion (the app then skips its animations, which 
 same build gives the same page every time, however fast it runs. After every step the
 page and the saved progress are recorded, and at the end the app's data (ROLES, TEAMS and the rest) as loaded in the
 browser. Every step must match (the page is compared without its <script> and <style> text, which is the code). On a difference it prints the first step that differs and the text around it.
-Exits with code 1 if anything differs. Set CHROME_PATH to use an installed Chrome."""
+Exits with code 1 if anything differs. Set CHROME_PATH to use an installed Chrome.
+
+    python3 source/tools/compare.py OLD_SITE NEW_SITE --styles
+
+also records, at every step, the computed colours of every element on the page and of its ::before and ::after
+(colour, background, borders, shadows, opacity and the rest in STYLE_PROPS), so a change to the CSS that should not
+change how anything looks can be checked the same way (phase 4a: removing the unused light theme)."""
 import asyncio, datetime, hashlib, json, os, socket, subprocess, sys, time, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tests"))
-sys.argv = [sys.argv[0]] + [a for a in sys.argv[1:]]
+STYLES = "--styles" in sys.argv
+sys.argv = [sys.argv[0]] + [a for a in sys.argv[1:] if a != "--styles"]
 import test_smoke as T   # noqa: E402  (the tour and its helpers)
 from playwright.async_api import async_playwright   # noqa: E402
 
-# Arena modes that run on a real-time clock (a 60-second round): what they save depends on timing, so they are left out.
-TIMED = ()
+# Arena modes that run on a real-time clock: what they show depends on timing, so they are left out. The radio moves to
+# its next line when the speech ends, and speech ends on the computer's own clock, not the page's faked one.
+TIMED = ("radio",)
 INFO = []
 SEED = """(() => { let s = 20261209; Math.random = function () { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x80000000; }; })();"""
 WHEN = datetime.datetime(2026, 12, 9, 9, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=2)))
@@ -31,6 +39,17 @@ SNAP = """() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { 
 DATA = """() => JSON.stringify(['FAMS', 'ROLES', 'RTASK', 'STAGES', 'STAGE_ORDER', 'ROLEMETA', 'EDITZOOM', 'COMPARE', 'SENTSTEPS', 'TIER', 'OUTS',
   'OUT_ORDER', 'LEVELS', 'TIERNAME', 'FOCUS', 'ALT', 'ABBR', 'ROLEX_RAW', 'EMPH', 'TEAMS', 'LESSONS', 'DOMAINS', 'PROC_RAW', 'WW', 'DL', '__LEARN']
   .map(k => [k, window[k] === undefined ? null : window[k]]))"""
+
+STYLE_PROPS = ["color", "background-color", "background-image", "border-top-color", "border-right-color", "border-bottom-color",
+               "border-left-color", "box-shadow", "text-shadow", "outline-color", "opacity", "fill", "stroke", "caret-color",
+               "accent-color", "color-scheme", "text-decoration-color", "filter", "backdrop-filter"]
+STYLESNAP = """props => { const out = [];
+  const one = (s) => props.map(p => s.getPropertyValue(p)).join('|');
+  document.querySelectorAll('html, body, body *').forEach(e => {
+    out.push(e.tagName + (e.id ? '#' + e.id : '') + ':' + one(getComputedStyle(e)));
+    for (const ps of ['::before', '::after']) { const s = getComputedStyle(e, ps); if (s.content && s.content !== 'none') out.push(ps + ':' + one(s)); }
+  });
+  return out.join('\\n'); }"""
 
 
 class Recorder(T.Tour):
@@ -48,6 +67,8 @@ class Recorder(T.Tour):
         await self.pg.clock.run_for(max(ms, 400))
         await self.pg.wait_for_timeout(40)
         html, ls = await self.pg.evaluate(SNAP)
+        if STYLES:
+            html += "\n<!-- computed styles -->\n" + await self.pg.evaluate(STYLESNAP, STYLE_PROPS)
         self.snaps.append((self.last, hashlib.sha1((html + ls).encode()).hexdigest(), zlib.compress(html.encode()), ls))
 
 

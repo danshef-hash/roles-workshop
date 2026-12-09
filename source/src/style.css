@@ -1,69 +1,11 @@
+/* The colours are in dark.css, the app's only theme (dark only, no switch). Here: everything that is not a colour. */
 :root {
-  color-scheme: light;
-  --bg: #F3F6FB;
-  --surface: #FFFFFF;
-  --surface-2: #EAF0F8;
-  --surface-3: #DCE5F1;
-  --text: #0A1B3D;
-  --muted: #4E5F7D;
-  --faint: #5C6C8A;
-  --border: #DDE5F0;
-  --border-strong: #C3CFE0;
-  --ink: #0B2149;
-  --on-ink: #FFFFFF;
-  --star: #14B8CE;
-  --star-s: #0E8FA3;
-  --star-t: #0B6B7B;
-  --star-soft: #DDF5F9;
-  --star-glow: .22;
-  --on-star: #061430;
-  --act: #2459E8;
-  --act-soft: #E7EEFF;
   --spot: var(--star);
   --spot-soft: var(--star-soft);
-  --seg-on: #FFFFFF;
-  --me-em: #14B8CE;
-  --navy: #1D3A70;
-  --navy-bg: #E4EBF7;
-  --navy-br: #94A9CF;
-  --azure: #2459E8;
-  --azure-bg: #E7EEFF;
-  --azure-br: #8EAEF5;
-  --cyan: #0B7384;
-  --cyan-bg: #DDF4F8;
-  --cyan-br: #6FCBDA;
-  --steel: #4A5C7A;
-  --steel-bg: #E8EDF4;
-  --steel-br: #A3B1C7;
-  --sky: #1C69A8;
-  --sky-bg: #E1F0FB;
-  --sky-br: #8CC0EA;
-  --purple: #1D3A70;
-  --purple-bg: #E4EBF7;
-  --purple-br: #94A9CF;
-  --blue: #1C69A8;
-  --blue-bg: #E1F0FB;
-  --blue-br: #8CC0EA;
-  --amber: #0B6B7B;
-  --amber-bg: #DDF5F9;
-  --amber-br: #6FCBDA;
-  --teal: #0B7384;
-  --teal-bg: #DDF4F8;
-  --teal-br: #6FCBDA;
-  --coral: #4A5C7A;
-  --coral-bg: #E8EDF4;
-  --coral-br: #A3B1C7;
-  --red: #B4383A;
-  --red-bg: #FCEAEA;
-  --red-br: #EE9898;
-  --green: #18794E;
-  --green-bg: #E2F4EA;
-  --green-br: #79C79D;
   --r-s: 8px;
   --r-m: 14px;
   --r-l: 22px;
   --radius: 14px;
-  --shadow-float: 0 12px 32px rgba(10, 27, 61, .14), 0 1px 2px rgba(10, 27, 61, .08);
   --f-ui: 'Plex Hebrew', 'IBM Plex Sans Hebrew', 'Heebo', 'Assistant', system-ui, sans-serif;
   --f-display: 'Karantina', 'Plex Hebrew', 'Heebo', sans-serif;
   --f-mono: 'Plex Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
@@ -75,130 +17,6 @@
   --ease: cubic-bezier(.2, .8, .2, 1);
   --tabh: 64px;
   --headh: 56px
-}
-@media (prefers-color-scheme:dark) {
-  :root:not([data-theme=light]) {
-    color-scheme: dark;
-    --bg: #061430;
-    --surface: #0C1F45;
-    --surface-2: #132A57;
-    --surface-3: #1C3668;
-    --text: #E8EEFA;
-    --muted: #9DB0D3;
-    --faint: #8598BD;
-    --border: #1B3264;
-    --border-strong: #2A4683;
-    --ink: #E8EEFA;
-    --on-ink: #061430;
-    --star: #2FD4EA;
-    --star-s: #2FD4EA;
-    --star-t: #86E8F4;
-    --star-soft: #0A3646;
-    --star-glow: .24;
-    --on-star: #061430;
-    --act: #7099FF;
-    --act-soft: #17306B;
-    --seg-on: #1F3A70;
-    --me-em: #0E6E7E;
-    --navy: #AFC3EC;
-    --navy-bg: #172E5E;
-    --navy-br: #3D5C9E;
-    --azure: #8FB0FF;
-    --azure-bg: #142E6E;
-    --azure-br: #3B62D6;
-    --cyan: #6ADCEB;
-    --cyan-bg: #0A3644;
-    --cyan-br: #157F92;
-    --steel: #B6C3D9;
-    --steel-bg: #1B2B47;
-    --steel-br: #4D6185;
-    --sky: #8CC6F4;
-    --sky-bg: #0E2F52;
-    --sky-br: #2C6FA8;
-    --purple: #AFC3EC;
-    --purple-bg: #172E5E;
-    --purple-br: #3D5C9E;
-    --blue: #8CC6F4;
-    --blue-bg: #0E2F52;
-    --blue-br: #2C6FA8;
-    --amber: #86E8F4;
-    --amber-bg: #0A3646;
-    --amber-br: #157F92;
-    --teal: #6ADCEB;
-    --teal-bg: #0A3644;
-    --teal-br: #157F92;
-    --coral: #B6C3D9;
-    --coral-bg: #1B2B47;
-    --coral-br: #4D6185;
-    --red: #F29C9C;
-    --red-bg: #4A1518;
-    --red-br: #A93434;
-    --green: #6FD39A;
-    --green-bg: #0F2E1E;
-    --green-br: #2C7A50;
-    --shadow-float: 0 0 0 1px rgba(120, 160, 255, .08), 0 18px 40px rgba(0, 0, 0, .5)
-  }
-}
-:root[data-theme=dark] {
-  color-scheme: dark;
-  --bg: #061430;
-  --surface: #0C1F45;
-  --surface-2: #132A57;
-  --surface-3: #1C3668;
-  --text: #E8EEFA;
-  --muted: #9DB0D3;
-  --faint: #8598BD;
-  --border: #1B3264;
-  --border-strong: #2A4683;
-  --ink: #E8EEFA;
-  --on-ink: #061430;
-  --star: #2FD4EA;
-  --star-s: #2FD4EA;
-  --star-t: #86E8F4;
-  --star-soft: #0A3646;
-  --star-glow: .24;
-  --on-star: #061430;
-  --act: #7099FF;
-  --act-soft: #17306B;
-  --seg-on: #1F3A70;
-  --me-em: #0E6E7E;
-  --navy: #AFC3EC;
-  --navy-bg: #172E5E;
-  --navy-br: #3D5C9E;
-  --azure: #8FB0FF;
-  --azure-bg: #142E6E;
-  --azure-br: #3B62D6;
-  --cyan: #6ADCEB;
-  --cyan-bg: #0A3644;
-  --cyan-br: #157F92;
-  --steel: #B6C3D9;
-  --steel-bg: #1B2B47;
-  --steel-br: #4D6185;
-  --sky: #8CC6F4;
-  --sky-bg: #0E2F52;
-  --sky-br: #2C6FA8;
-  --purple: #AFC3EC;
-  --purple-bg: #172E5E;
-  --purple-br: #3D5C9E;
-  --blue: #8CC6F4;
-  --blue-bg: #0E2F52;
-  --blue-br: #2C6FA8;
-  --amber: #86E8F4;
-  --amber-bg: #0A3646;
-  --amber-br: #157F92;
-  --teal: #6ADCEB;
-  --teal-bg: #0A3644;
-  --teal-br: #157F92;
-  --coral: #B6C3D9;
-  --coral-bg: #1B2B47;
-  --coral-br: #4D6185;
-  --red: #F29C9C;
-  --red-bg: #4A1518;
-  --red-br: #A93434;
-  --green: #6FD39A;
-  --green-bg: #0F2E1E;
-  --green-br: #2C7A50;
-  --shadow-float: 0 0 0 1px rgba(120, 160, 255, .08), 0 18px 40px rgba(0, 0, 0, .5)
 }
 * {
   box-sizing: border-box
@@ -1817,7 +1635,7 @@ table.ref th {
   color: var(--red)
 }
 .srt-item button:disabled {
-  opacity: .55;
+  opacity: .6;
   cursor: default
 }
 .scorebar {
@@ -4499,7 +4317,7 @@ textarea.ptext[dir=ltr] {
   height: 24px;
   border-radius: 50%;
   background: var(--act);
-  color: #fff;
+  color: var(--on-ink);
   display: grid;
   place-items: center;
   font-size: 13px;
@@ -4657,7 +4475,7 @@ textarea.ptext[dir=ltr] {
   font-size: 20px
 }
 .pg-opts button:disabled {
-  opacity: .35;
+  opacity: .6;
   cursor: default
 }
 .pg-opts button.ok {
@@ -5625,17 +5443,6 @@ body {
   font-size: 12px;
   font-weight: 600;
   color: var(--faint)
-}
-.ap-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  font-size: 17px;
-  cursor: pointer;
-  display: grid;
-  place-items: center
 }
 .ap-main {
   max-width: 760px;
@@ -7181,7 +6988,7 @@ body {
   text-align: right
 }
 .wh-opts button:disabled {
-  opacity: .45;
+  opacity: .6;
   cursor: default
 }
 .wh-opts button.ok {
@@ -7312,17 +7119,6 @@ select {
 }
 .ap-title small {
   display: none
-}
-.ap-btn {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text)
-}
-.ap-btn svg {
-  width: 20px;
-  height: 20px
 }
 .focus {
   display: flex;
@@ -8790,7 +8586,7 @@ select {
 }
 .qz-o button:disabled {
   cursor: default;
-  opacity: .55
+  opacity: .6
 }
 .qz-o button.ok {
   opacity: 1;
@@ -9848,7 +9644,7 @@ h2.sl-t {
 .rv-nav .rv-next:not(:disabled) small {
   font-size: 13px;
   font-weight: 600;
-  color: color-mix(in srgb, var(--on-ink) 62%, transparent)
+  color: color-mix(in srgb, var(--on-ink) 75%, transparent)
 }
 .rv-nav .rv-next::after {
   content: "←";
@@ -9862,7 +9658,7 @@ h2.sl-t {
   color: #1b1e3c
 }
 .rv-nav .rv-next.role small {
-  color: rgba(10, 27, 61, .65)
+  color: rgba(10, 27, 61, .8)
 }
 .rv-coach {
   position: absolute;
@@ -9948,14 +9744,6 @@ h2.sl-t {
   color: var(--faint)
 }
 .rview.more .rv-nav {
-  box-shadow: 0-12px 18px -10px rgba(10, 27, 61, .22)
-}
-@media (prefers-color-scheme:dark) {
-  :root:not([data-theme=light]) .rview.more .rv-nav {
-    box-shadow: 0-12px 18px -10px rgba(0, 0, 0, .7)
-  }
-}
-:root[data-theme=dark] .rview.more .rv-nav {
   box-shadow: 0-12px 18px -10px rgba(0, 0, 0, .7)
 }
 .sl-sent .cv-sent {
@@ -10402,9 +10190,6 @@ h2.today-h {
   gap: 7px;
   border-radius: 999px;
   padding: 5px 13px
-}
-.dm-n.me em {
-  color: var(--star)
 }
 .dm-key .sd {
   margin-inline-end: 2px
@@ -11144,7 +10929,7 @@ html.gx-lock body {
 .gx-pick button:disabled,
 .gx-four button:disabled {
   cursor: default;
-  opacity: .5
+  opacity: .6
 }
 .gx-opts button.ok,
 .gx-pick button.ok,
@@ -11650,7 +11435,7 @@ html.gx-lock body {
 }
 .bx-guess button:disabled {
   cursor: default;
-  opacity: .5
+  opacity: .6
 }
 .bx-guess button.ok {
   opacity: 1;
@@ -12171,7 +11956,7 @@ html.gx-lock body {
 }
 .sp-ab button:disabled {
   cursor: default;
-  opacity: .5
+  opacity: .6
 }
 .sp-ab button.ok {
   opacity: 1;
@@ -12215,7 +12000,7 @@ html.gx-lock body {
 }
 .tp-ch button:disabled {
   cursor: default;
-  opacity: .5
+  opacity: .6
 }
 .tp-ch button.ok {
   opacity: 1;

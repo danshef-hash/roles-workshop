@@ -397,8 +397,7 @@
       !e || "not_granted" !== e.code && "capability_disabled" !== e.code || (Y = null), e && "viewer_stopped" !== e.code && "rate_limited" !== e.code && Q(t)
     }) : Q(t))
   });
-  var ee = document.documentElement,
-    te = o("theme", null);
+  var ee = document.documentElement;   /* dark only: the old theme switch and its saved choice (ra:theme) are gone since phase 4a */
 
   function ae() {
     ee.style.setProperty("--headh", e("#apTop").offsetHeight + "px")
@@ -419,12 +418,7 @@
     }
     return a(e)
   }
-  te && ee.setAttribute("data-theme", te), e("#themeBtn").addEventListener("click", function() {
-    var e = ee.getAttribute("data-theme");
-    e || (e = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    var t = "dark" === e ? "light" : "dark";
-    ee.setAttribute("data-theme", t), c("theme", t)
-  }), ae(), window.addEventListener("resize", ae);
+  ae(), window.addEventListener("resize", ae);
   var ie = e("#sheet"),
     re = e("#sheetBg"),
     oe = null,

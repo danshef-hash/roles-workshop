@@ -1,4 +1,4 @@
-/* dark only */
+/* The palette: dark only, with no switch (phase 4a removed the light theme, the switch and the script that forced dark). */
 :root:not(#_dark_) {
   color-scheme: dark;
   --bg: #061430;
@@ -59,7 +59,4 @@
   --green-bg: #0F2E1E;
   --green-br: #2C7A50;
   --shadow-float: 0 0 0 1px rgba(120, 160, 255, .08), 0 18px 40px rgba(0, 0, 0, .5)
-}
-#themeBtn {
-  display: none !important
 }
