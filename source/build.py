@@ -16,7 +16,7 @@ DIST = os.path.join(ROOT, "dist")
 
 # Bump on every release that changes a published file (index.html, sw.js or the manifest). The phone downloads the
 # new version only when this value changes. Format: roles-YYYY-MM-DD plus a letter for more releases on the same day.
-VERSION = "roles-2026-12-09o"
+VERSION = "roles-2026-12-09p"
 
 # Each {{slot}} in shell.html is filled with these files, joined in this order. The order matters: the files run as
 # one script per slot, top to bottom, and later files use what earlier ones define.
@@ -29,7 +29,7 @@ SLOTS = {
     "learn_css": ["learn.css"],         # foundations and hats map
     "journey_css": ["journey.css"],     # role journey
     "touch_css": ["touch.css"],         # touch targets of 44px: after every other style, so it wins (phase 4b)
-    "main": [
+    "main": ["voice.js", 
         "data_roles.js",        # FAMS (the 9 families) and the first 104 roles: names, what they do, standards, when, not
         "data_meta.js",         # STAGES, ROLEMETA (icon and stage per role), edit examples, TIER, OUTS, FOCUS
         "focus.js",             # helpers for the focus filter (tierOf, inFocus, setFocus ...)

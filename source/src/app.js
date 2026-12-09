@@ -354,28 +354,13 @@
     }
     navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(e).then(t, a) : a()
   }
-  var V = !(!window.speechSynthesis || !window.SpeechSynthesisUtterance),
-    X = null;
-
-  function J() {
-    if (V) {
-      var e = speechSynthesis.getVoices();
-      X = e.filter(function(e) {
-        return /^en-US/i.test(e.lang)
-      })[0] || e.filter(function(e) {
-        return /^en/i.test(e.lang)
-      })[0] || null
-    }
-  }
-  V && (J(), speechSynthesis.onvoiceschanged = J);
+  var V = VOICE.ok;
   var Y = null;
 
-  function Q(e) {
-    if (window.speechSynthesis) try {
-      speechSynthesis.cancel();
-      var t = new SpeechSynthesisUtterance(e);
-      t.lang = "en-US", X && (t.voice = X), t.rate = .92, speechSynthesis.speak(t)
-    } catch (e) {}
+  function Q(e) {   /* the voice, also without internet (voice.js, phase 4d) */
+    VOICE.say(e, {
+      rate: .92
+    })
   }
 
   function $() {

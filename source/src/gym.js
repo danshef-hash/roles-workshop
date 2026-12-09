@@ -363,28 +363,9 @@
     }
   }).catch(function() {});
 
-  function voices() {
-    try {
-      return speechSynthesis.getVoices()
-    } catch (e) {
-      return []
-    }
+  function voiceFor(l) {   /* voice.js picks: an installed voice when there is no internet (phase 4d) */
+    return VOICE.pick(l)
   }
-
-  function voiceFor(l) {
-    var v = voices();
-    if (l === "he") return v.filter(function(x) {
-      return /^(he|iw)/i.test(x.lang)
-    })[0] || null;
-    return v.filter(function(x) {
-      return /^en-US/i.test(x.lang)
-    })[0] || v.filter(function(x) {
-      return /^en/i.test(x.lang)
-    })[0] || null
-  }
-  if (SS) try {
-    speechSynthesis.onvoiceschanged = speechSynthesis.onvoiceschanged || function() {}
-  } catch (e) {}
 
   function canSpeak() {
     return !!TT || SS
@@ -412,33 +393,11 @@
         return
       }
       if (!SS) return res(false);
-      try {
-        var v = voiceFor(l);
-        if (l === "he" && !v) return res(false);
-        speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = l === "he" ? "he-IL" : "en-US";
-        if (v) u.voice = v;
-        u.rate = .95 * rate;
-        var done = false,
-          fin = function() {
-            if (!done) {
-              done = true;
-              res(true)
-            }
-          };
-        u.onend = fin;
-        u.onerror = function() {
-          if (!done) {
-            done = true;
-            res(false)
-          }
-        };
-        speechSynthesis.speak(u);
-        setTimeout(fin, Math.max(4000, text.length * 140 / rate))
-      } catch (e) {
-        res(false)
-      }
+      if (l === "he" && !voiceFor("he")) return res(false);
+      VOICE.say(text, {
+        lang: l,
+        rate: .95 * rate
+      }).then(res)
     })
   }
 

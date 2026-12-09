@@ -244,8 +244,10 @@ async def serve():
     return srv, f"http://localhost:{port}"
 
 
-async def new_page(b, base, seed=None, clock=None):
+async def new_page(b, base, seed=None, clock=None, init=None):
     ctx = await b.new_context(viewport={"width": W, "height": H}, has_touch=True, is_mobile=False)
+    if init:
+        await ctx.add_init_script(init)
     pg = await ctx.new_page()
     t = Tour(pg)
     if clock is not None:
@@ -682,6 +684,62 @@ DEMO = r"""() => {
 }"""
 
 
+# a stand-in for the device's speech (phase 4d): two English voices, a network one listed first and an installed one;
+# it notes which voice spoke, and a network voice fails when the page is offline or when __netFails is set
+FAKE_SPEECH = """(() => {
+  const list = [{ name: 'Google US English', lang: 'en-US', localService: false, voiceURI: 'net', default: false },
+                { name: 'Local English', lang: 'en-GB', localService: true, voiceURI: 'local', default: true }];
+  window.__spoken = []; window.__netFails = false; window.__voices = null;
+  class U { constructor(t) { this.text = t; this.voice = null; this.lang = ''; this.rate = 1; } }
+  const synth = {
+    getVoices: () => window.__voices || list,
+    speak(u) { window.__spoken.push(u.voice ? u.voice.name : '(default)');
+      setTimeout(() => { const net = u.voice && u.voice.localService === false;
+        if (net && (!navigator.onLine || window.__netFails)) u.onerror && u.onerror({ error: 'network' }); else u.onend && u.onend({}); }, 10); },
+    cancel() {}, pause() {}, resume() {}, speaking: false, pending: false, addEventListener() {}, removeEventListener() {}, onvoiceschanged: null };
+  Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  window.SpeechSynthesisUtterance = U;
+})();"""
+
+
+async def voice_offline(b, base):
+    """the voice picks an installed voice without internet, tries once more when a voice fails, and says so when no
+    English voice can speak (phase 4d)"""
+    ctx, pg, t = await new_page(b, base, init=FAKE_SPEECH)
+    if await pg.locator("[data-welcome]").count():
+        await t.tap("[data-welcome]")
+    await pg.evaluate("() => window.openRoleView('copy')"); await t.wait(400)
+    if await t.visible("[data-coach]"):
+        await t.tap("[data-coach]")
+    say = pg.locator("#rview [data-say]").first
+    spoken = "() => window.__spoken.slice()"
+
+    async def tap_say():
+        await say.click(); await t.wait(300)
+        return await pg.evaluate(spoken)
+    got = await tap_say()
+    check("voice: with internet, the same voice as before (American English first)", got[-1:] == ["Google US English"], str(got))
+    await ctx.set_offline(True)
+    got = await tap_say()
+    check("voice: without internet, an installed voice", got[-1:] == ["Local English"], str(got))
+    await ctx.set_offline(False)
+    await pg.evaluate("() => { window.__netFails = true; window.__spoken = []; }")
+    got = await tap_say()
+    check("voice: a voice that fails is tried once more with an installed one", got == ["Google US English", "Local English"], str(got))
+    await pg.evaluate("() => { window.__netFails = false; window.__spoken = []; window.__voices = [speechSynthesis.getVoices()[0]]; }")
+    await ctx.set_offline(True)
+    got = await tap_say()
+    msg = await t.text("#toast")
+    check("voice: no installed English voice and no internet: a message instead of silence", got == [] and "אין במכשיר קול באנגלית" in msg, f"{got} {msg[:40]}")
+    await pg.evaluate("() => { window.__voices = null; window.__spoken = []; }")
+    await pg.evaluate("() => { const x = document.createElement('button'); x.dataset.gysay = 'Copywriter'; document.getElementById('gym').appendChild(x); x.click(); x.remove(); }")
+    await t.wait(300)
+    got = await pg.evaluate(spoken)
+    check("voice: the arena speaks through the same voice, installed when offline", got == ["Local English"], str(got))
+    check("voice: no page errors", not t.errors, " | ".join(t.errors[:2]))
+    await ctx.close()
+
+
 async def monthly_check(b, base):
     """the monthly check: locked, ready, put off, no hints, no feedback, score, back to 'recognises', resume, next month"""
     ctx, pg, t = await new_page(b, base)
@@ -867,6 +925,9 @@ async def main():
 
             # --- 4. the monthly check
             await monthly_check(b, base)
+
+            # --- 4b. the voice without internet
+            await voice_offline(b, base)
             await b.close()
 
             # --- 5. touch targets seen in the tour: at least 44 by 44 (phase 4b; the card's progress bars: 44 tall)
