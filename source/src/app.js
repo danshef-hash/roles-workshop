@@ -1975,6 +1975,18 @@
       })[0] || TEAMS[0];
       return p(e.steps[0][0]).px || []
     }
+
+    function sxEn() {   /* the same task examples in English (pxEn, phase 3c), for the English prompt */
+      if ("one" === s) return p(i).pxEn || [];
+      var e = TEAMS.filter(function(e) {
+        return e.id === r
+      })[0] || TEAMS[0];
+      return p(e.steps[0][0]).pxEn || []
+    }
+
+    function taskEn(he) {   /* a chosen example goes into the English prompt in English; a task you wrote stays as written */
+      return null != m.tk && sxEn()[m.tk] || he
+    }
     var m = sf("one" === s ? p(i) : null);
     "team" === s && (m = sf({
       px: sx()
@@ -1995,7 +2007,7 @@
         t: "Context:\n" + c.join("\n")
       }), g.push({
         k: "t",
-        t: "Task: " + f
+        t: "Task: " + taskEn(f)
       }), g.push({
         k: "o",
         t: "Deliver: " + (o ? r : e.outEn || r) + "." + (m.v3 ? " Give me 3 different versions." : "")
@@ -2059,7 +2071,7 @@
         }
       })).concat([{
         k: "t",
-        t: "Task: " + a
+        t: "Task: " + taskEn(a)
       }, {
         k: "l",
         t: "he" === d ? "Write your answer in Hebrew." : "Write your answer in English."

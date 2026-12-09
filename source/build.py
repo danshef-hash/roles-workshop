@@ -16,7 +16,7 @@ DIST = os.path.join(ROOT, "dist")
 
 # Bump on every release that changes a published file (index.html, sw.js or the manifest). The phone downloads the
 # new version only when this value changes. Format: roles-YYYY-MM-DD plus a letter for more releases on the same day.
-VERSION = "roles-2026-12-09k"
+VERSION = "roles-2026-12-09l"
 
 # Each {{slot}} in shell.html is filled with these files, joined in this order. The order matters: the files run as
 # one script per slot, top to bottom, and later files use what earlier ones define.
@@ -42,7 +42,7 @@ SLOTS = {
         "data_roles_more1.js",  # +17 roles, with their steps, tiers and map places
         "data_roles_more2.js",  # +7 roles and +4 teams
         "data_link.js",         # links each role to its work steps and map domain
-        "data_words.js",        # WW and DL: word and sentence exercises
+        "data_words.js", "data_px_en.js",        # WW and DL: word and sentence exercises
         "mastery.js",           # MASTERY: one level per role (new, recognises, recalls in English, uses), from saved progress
         "app.js",               # the app: home, bank, find, studio, practice, role card, daily review
     ],

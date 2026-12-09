@@ -15,9 +15,9 @@ var KNOWN = {
 };
 
 /* the card format: how many items each list has on every role */
-var COUNTS = { std: 3, stdEn: 3, q: 3, qEn: 3, px: 3, proc: 4, t: 5, tx: 5, wh: 2, cf: 3 };
+var COUNTS = { std: 3, stdEn: 3, q: 3, qEn: 3, px: 3, pxEn: 3, proc: 4, t: 5, tx: 5, wh: 2, cf: 3 };
 var STRINGS = ["id", "f", "he", "en", "does", "when", "not", "k", "ic", "s", "out", "def", "dEn", "dHe", "outEn", "anc", "exT", "ex0", "ex1", "dom"];
-var LISTS = ["std", "stdEn", "q", "qEn", "px", "proc", "pre", "nx"];   /* lists of strings */
+var LISTS = ["std", "stdEn", "q", "qEn", "px", "pxEn", "proc", "pre", "nx"];   /* lists of strings */
 var PAIRS = { t: 2, wh: 2, enw: 2, tx: 2, cf: 3 };                     /* lists of tuples, and the tuple length */
 var OPTIONAL = ["alt", "ab", "abx"];
 var OPTIONAL_FLAGS = ["pers"];                                        /* 1 when present */
@@ -144,6 +144,16 @@ R.forEach(function (r) {
     });
     check("role " + r.id + ": texts write '" + p + "' with the same capitals", odd.length === 0, odd.slice(0, 3).join(" | "));
   });
+});
+
+/* ---------- task examples in English (pxEn): plain English, written like the Hebrew ones ---------- */
+keysAreRoles("PXEN", Object.keys(ctx.PXEN));
+R.forEach(function (r) {
+  (r.pxEn || []).forEach(function (x, i) {
+    check("role " + r.id + ": English task example " + (i + 1) + " is plain English text", /^[\x20-\x7E]+$/.test(x), x);
+    check("role " + r.id + ": English task example " + (i + 1) + " starts with a capital and has no full stop", /^[A-Z0-9]/.test(x) && !/[.]$/.test(x), x);
+  });
+  check("role " + r.id + ": English task examples are different from each other", dups(r.pxEn || []).length === 0);
 });
 
 /* ---------- prompt personas: a role you give the model, not a job title ---------- */

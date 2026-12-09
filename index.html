@@ -17929,6 +17929,143 @@ var WW = [
       d: "קטע של 90 שניות, עם שקט קצר רגע לפני הפסגה."
     }
   };
+/* src/data_px_en.js */
+/* The three task examples of every role (px) in English, in the same order (phase 3c). The studio shows the
+   Hebrew examples on its buttons, and an example you pick goes into the English prompt from here, so the prompt
+   is English from start to end. */
+var PXEN = {
+  copy: ["Headlines and a landing page for a workshop", "A Facebook ad with a call to action", "A slogan for a new product"],
+  content: ["An in-depth blog article", "A monthly newsletter", "A beginner's guide"],
+  ceditor: ["Check whether the article's structure works", "Cut down a draft that is too long", "Find what is missing in the argument"],
+  lineed: ["Polish a paragraph that sounds heavy", "Improve the rhythm of a speech", "Strengthen a text without changing its voice"],
+  copyed: ["Make spelling and terms consistent in a long document", "Fix grammar and punctuation", "Match a text to an organization's style guide"],
+  proof: ["A final pass on a booklet before printing", "Catch typos in a post", "Check names and numbers"],
+  ux: ["Button labels for a sign-up screen", "An error message in a form", "An empty state in an app"],
+  tech: ["An installation guide", "User instructions for a system", "Documentation for an n8n automation"],
+  journo: ["A news report on an event", "A short investigative piece", "An interview for an article"],
+  script: ["A script for a marketing video", "A scene with dialogue", "A script for a training video"],
+  speech: ["A speech for an event", "A wedding toast", "An opening for a talk"],
+  ghost: ["A LinkedIn post in a manager's name", "A chapter in someone else's book", "A personal email in someone's voice"],
+  translator: ["Translate a document into English", "Translate a presentation", "Translate an official form"],
+  loc: ["Adapt a website for the US market", "Adapt a campaign for Israel", "Adapt an app to another language"],
+  fiction: ["A short story", "A scene with dialogue", "A first chapter"],
+  kids: ["A picture book", "A bedtime story to read aloud", "A story that teaches a value"],
+  plain: ["An official form people do not understand", "A letter from the city or a school", "Terms of service"],
+  scicomm: ["Explain a new study", "A post on a science topic", "A script for a science video"],
+  grant: ["An application to a foundation's call for proposals", "A proposal for an educational program", "A report for a foundation"],
+  brand: ["Positioning for a new business", "Write a brand promise", "A tone of voice document"],
+  pmm: ["Messaging for a product launch", "A comparison with competitors", "A product page"],
+  cstrat: ["A content plan for the quarter", "A monthly post calendar", "Choose topics for a blog"],
+  social: ["An Instagram post", "A series of LinkedIn posts", "A response to a trend"],
+  creator: ["An idea for a Reel", "A personal TikTok video", "A behind-the-scenes story"],
+  community: ["A welcome message for a group", "A response to a fight in the group", "A question that starts a discussion"],
+  seo: ["A page structure that shows up on Google", "Titles and descriptions for search results", "FAQs for a page"],
+  perf: ["Ads for a paid campaign", "Versions to test", "Audiences to target"],
+  email: ["A monthly newsletter", "An email sequence for new subscribers", "A promotional email"],
+  sales: ["An outreach message to a prospect", "A sales call script", "Answers to objections"],
+  fundraiser: ["An appeal to a donor", "An email for a fundraising campaign", "A speech at a fundraising dinner"],
+  pr: ["A press release", "An official response to an incident", "Preparing for an interview"],
+  mresearch: ["A customer questionnaire", "A survey summary", "A competitor analysis"],
+  idesign: ["A lesson plan", "A short online course", "A workshop for employees"],
+  curric: ["A yearly plan", "A sequence of units for a semester", "Learning goals mapped by grade"],
+  facil: ["A plan for a team meeting", "A brainstorming workshop", "A parents' meeting"],
+  tutor: ["Practice a math problem", "Understand a hard concept", "Prepare for a test"],
+  coach: ["Set a goal for the month", "Deal with procrastination", "Prepare for a hard conversation"],
+  sped: ["Adapt a worksheet", "Instructions in small steps", "Another way to show understanding"],
+  assess: ["A multiple-choice test", "A rubric for an assignment", "Questions that check understanding"],
+  sme: ["Check the accuracy of material", "An in-depth explanation of a professional topic", "A list of common mistakes"],
+  pm: ["A requirements document for a feature", "Priorities for the quarter", "Define an MVP"],
+  projm: ["A project work plan", "A schedule for an event", "Risk management"],
+  ba: ["Map an existing process", "Write requirements for a system", "A gap analysis"],
+  uxr: ["Questions for user interviews", "A usability test", "A summary of insights"],
+  uxd: ["A sign-up flow", "App screens", "Improve a confusing screen"],
+  analyst: ["A monthly sales analysis", "A comparison between groups", "A report with a conclusion"],
+  datasci: ["A prediction model", "An A/B test", "Test a hypothesis"],
+  swe: ["A Python function", "A script that processes files", "Fix a bug"],
+  arch: ["The structure of a new system", "Choose between technologies", "Check whether a system will handle the load"],
+  auto: ["A workflow in n8n", "Connect a form to a spreadsheet", "An automatic alert"],
+  qa: ["A test plan for a feature", "Edge cases for a form", "Test a bot or a prompt"],
+  prompteng: ["A system prompt for a bot", "Improve a prompt that does not work", "A test set for a prompt"],
+  redteam: ["Stress-test a bot", "Attempts to get around restrictions", "A report of weaknesses"],
+  security: ["Review permissions", "A threat analysis for a system", "Check how sensitive data is handled"],
+  cs: ["An onboarding plan for a customer", "A message to a customer at risk", "A renewal call"],
+  support: ["A reply to an angry customer", "Steps to fix a problem", "A template for a common question"],
+  consult: ["A recommendation on entering a new market", "Analyze a business problem", "A presentation for managers"],
+  fin: ["A revenue forecast", "Budget scenarios", "A feasibility analysis"],
+  cpa: ["Explain deductible expenses", "A list of documents for the annual report", "Questions for the accountant"],
+  ea: ["A morning summary of emails", "Prioritize the tasks for the week", "A briefing before a meeting"],
+  recruiter: ["A job ad", "Interview questions", "Screen resumes"],
+  hr: ["A work-from-home policy", "A sensitive message to employees", "A script for a feedback conversation"],
+  negot: ["Prepare for a salary negotiation", "A plan for a call with a supplier", "Possible concessions"],
+  vc: ["Critique an investor pitch deck", "Tough questions for a startup", "Evaluate a business idea"],
+  legal: ["Read an employment contract", "Review terms of service", "Questions for a lawyer"],
+  privacy: ["Review a form that collects data", "A privacy policy", "Map the personal data in a system"],
+  academic: ["A literature review", "Write a research question", "Check a method"],
+  factcheck: ["Check a post before it goes out", "Check the data in a presentation", "Check a claim I saw online"],
+  librarian: ["How to search for sources for a paper", "Search terms for databases", "Judge how reliable a source is"],
+  critic: ["Critique a draft", "Feedback on a presentation", "Notes on a project"],
+  devil: ["Test a decision before making it", "Strengthen an argument", "Prepare for tough questions"],
+  health: ["Explain a medical test", "Information for parents about a symptom", "An information sheet for patients"],
+  photog: ["A product shot", "A portrait", "A mood shot for a post"],
+  ad: ["A visual concept for a campaign", "A mood board", "Art direction for a photo series"],
+  cd: ["A campaign idea", "Several creative directions", "A brief for the team"],
+  graphic: ["A poster for an event", "An ad", "A post template"],
+  illus: ["An illustration for a children's book", "An illustration for a post", "An explanatory illustration"],
+  concept: ["Directions for a game world", "Sketches for a character", "Directions for an environment"],
+  chardes: ["A character for a game", "A character for a brand", "A character for an illustration series"],
+  artist3d: ["A 3D product render", "A 3D character", "A rendered scene"],
+  stylist: ["Outfits for a fashion shoot", "A look for a character in an image", "Clothes that fit a brand"],
+  food: ["A dish shot for a restaurant", "A photo for a recipe", "A food post"],
+  prop: ["Objects in a character's room", "Props for a product shot", "Items that fit a period"],
+  set: ["A room for a scene", "A world for a photo series", "A space for a video"],
+  interior: ["Design a living room", "Plan a small office", "Redo a kids' room"],
+  archviz: ["A rendering of a building", "A lobby rendering", "A rendering for selling apartments"],
+  infographic: ["A chart for a report", "An infographic for a post", "A slide with data"],
+  mua: ["Makeup for a portrait", "A look for a fashion shoot", "Natural makeup for a character"],
+  retouch: ["Clean up a product photo", "Gentle retouching of a portrait", "Consistent color across a series"],
+  director: ["A vision for a video", "Directions for the actors", "The tone of a music video"],
+  dop: ["A shot list", "A shot description for a video prompt", "Light and camera movement"],
+  gaffer: ["A lighting plan for a scene", "Night light in a room", "Light for an interview"],
+  operator: ["Describe a camera move", "A tracking shot", "A handheld shot"],
+  storyboard: ["A storyboard for a video", "A shot sequence for a commercial", "Plan a scene"],
+  editor: ["The order of shots for a video", "Pacing for a short video", "Re-edit a long video"],
+  colorist: ["A color look for a video", "Match color between shots", "A warm or cool look"],
+  vfx: ["Fire or smoke in a scene", "Replace the sky", "A creature inside real footage"],
+  motion: ["An animated logo", "Moving text for a video", "An animated infographic"],
+  casting: ["Describe the people in a scene", "Cast a character for a commercial", "A diverse group of people in an image"],
+  sounddes: ["A soundscape for a scene", "Sound effects for a video", "Background atmosphere"],
+  scriptsup: ["Keep a character identical across shots", "A continuity list", "Check eyeline directions"],
+  composer: ["Music for a video", "A jingle", "Background music for a podcast"],
+  voicedir: ["Narration for a video", "Directions for a synthetic voice", "Reading a book aloud"],
+  podcast: ["An episode structure", "Questions for a guest", "A podcast intro"],
+  conv: ["A WhatsApp bot for booking appointments", "A voice assistant for a service center", "A custom GPT that interviews candidates"],
+  contentdes: ["Help pages where people cannot find answers", "A complicated government form", "A sign-up screen for a service"],
+  infoarch: ["A menu for a school website", "A folder structure for a team's Drive", "A structure for a bot's knowledge base"],
+  eic: ["An editorial line for a school newsletter", "Decide which stories run this week", "Check whether a sensitive post is fit to publish"],
+  sensitivity: ["A children's book with a character in a wheelchair", "A campaign for a religious audience", "Teaching material on the holidays of different communities"],
+  growth: ["Why people sign up for the app but do not use it", "Experiments to raise newsletter sign-ups", "A refer-a-friend program"],
+  crisis: ["A leak of customer data", "A wrong price that went public online", "A viral complaint from a customer"],
+  elearn: ["A safety e-learning module for new employees", "An e-learning module on privacy for teachers", "A branching scenario for a talk with a parent"],
+  stat: ["Whether a new teaching method really improved grades", "Design a survey for parents", "Analyze an A/B test"],
+  mleng: ["A bot that answers from the school's documents", "A model that sorts service requests", "Decide whether fine-tuning a model is worth it"],
+  aiethic: ["An AI tool that gives feedback on assignments", "A bot that recommends job candidates", "A system that flags students at risk of dropping out"],
+  uidesign: ["A home screen for an app", "A system of buttons and colors for a product", "A mockup of a payment screen"],
+  game: ["A tactical mobile game", "A game for practicing the times tables", "A reward system for an app"],
+  animator: ["A walk cycle for a game character", "A 30-second animated video", "An attack animation for a sprite"],
+  typo: ["A headline for an event poster", "Fonts for a company presentation", "Readable text in an AI-generated image"],
+  producer: ["A promotional video for a school", "A commercial shot in one day", "Producing an end-of-year event"],
+  mixing: ["A mix for a podcast episode with two guests", "Balance narration over music", "A mix for a song recorded at home"],
+  dataeng: ["Combine data from forms, a CRM and spreadsheets", "A clean table that a dashboard reads from", "Clean up and standardize a customer list"],
+  bi: ["A weekly sales dashboard", "A monthly attendance report for management", "Service metrics: response time and satisfaction"],
+  kbm: ["A help center for customers", "An internal base of procedures for employees", "The source of answers for a service bot"],
+  sheets: ["A yearly budget for a project", "Track attendance or submissions", "A cost calculator for a price quote"],
+  a11y: ["An accessibility check of a school website", "An accessible PDF for parents", "Digital learning material for a diverse class"],
+  itadmin: ["Review sharing settings before connecting an AI assistant", "Onboarding and offboarding employees", "Turn on two-factor authentication for the whole organization"],
+  adopt: ["An AI pilot in one team", "An AI use policy for the organization", "A training plan for employees"]
+};
+ROLES.forEach(function(e) {
+  PXEN[e.id] && (e.pxEn = PXEN[e.id])
+});
 /* src/mastery.js */
 /* Mastery: one level for each role, worked out from progress that is already saved. Nothing new is stored here.
      0 חדש            not met yet
@@ -20050,6 +20187,18 @@ var MASTERY = function() {
       })[0] || TEAMS[0];
       return p(e.steps[0][0]).px || []
     }
+
+    function sxEn() {   /* the same task examples in English (pxEn, phase 3c), for the English prompt */
+      if ("one" === s) return p(i).pxEn || [];
+      var e = TEAMS.filter(function(e) {
+        return e.id === r
+      })[0] || TEAMS[0];
+      return p(e.steps[0][0]).pxEn || []
+    }
+
+    function taskEn(he) {   /* a chosen example goes into the English prompt in English; a task you wrote stays as written */
+      return null != m.tk && sxEn()[m.tk] || he
+    }
     var m = sf("one" === s ? p(i) : null);
     "team" === s && (m = sf({
       px: sx()
@@ -20070,7 +20219,7 @@ var MASTERY = function() {
         t: "Context:\n" + c.join("\n")
       }), g.push({
         k: "t",
-        t: "Task: " + f
+        t: "Task: " + taskEn(f)
       }), g.push({
         k: "o",
         t: "Deliver: " + (o ? r : e.outEn || r) + "." + (m.v3 ? " Give me 3 different versions." : "")
@@ -20134,7 +20283,7 @@ var MASTERY = function() {
         }
       })).concat([{
         k: "t",
-        t: "Task: " + a
+        t: "Task: " + taskEn(a)
       }, {
         k: "l",
         t: "he" === d ? "Write your answer in Hebrew." : "Write your answer in English."
