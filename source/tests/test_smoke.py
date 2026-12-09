@@ -73,8 +73,8 @@ SMALL = r"""() => { const out = [];
   document.querySelectorAll('button,[role=button],a,input,select').forEach(e => {
     const r = e.getBoundingClientRect(); if (!r.width || !r.height || e.closest('[hidden]')) return;
     const s = getComputedStyle(e); if (s.visibility === 'hidden' || s.display === 'none') return;
-    const m = Math.min(r.width, r.height);
-    if (m < 48) out.push([Math.round(m), (e.id ? '#' + e.id : '') + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(' ').filter(Boolean).slice(0, 2).join('.') + ' ' + (e.getAttribute('aria-label') || e.textContent.trim()).slice(0, 18)]);
+    const m = e.closest('.rv-seg') ? r.height : Math.min(r.width, r.height);   // the card's 11 progress bars share the width (phase 4b)
+    if (m < 44) out.push([Math.round(m), (e.id ? '#' + e.id : '') + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(' ').filter(Boolean).slice(0, 2).join('.') + ' ' + (e.getAttribute('aria-label') || e.textContent.trim()).slice(0, 18)]);
   }); return out; }"""
 # text contrast (phase 4a): every piece of text on screen against the colour behind it, with the opacity of the element
 # and its parents. 4.5:1, or 3:1 for large text (24px, or 18.66px bold). Left out: disabled controls (WCAG does not ask
@@ -680,6 +680,8 @@ async def monthly_check(b, base):
     for i in range(20):
         rid, does, he, en, target, lv = await pg.evaluate(pick)
         body = await t.text("#mc .mc-body")
+        if i in (0, 7):
+            await t.note_small()   # its tiles and buttons count for the touch and contrast checks of the tour
         if i == 0:
             check("check: an item shows only what the role does", await t.text("#mc .mc-does") == does and he not in body and en.split("·")[0].strip() not in body)
             check("check: no hint button", await pg.locator("#mc .gy-hint, #mc [data-hint]").count() == 0)
@@ -704,6 +706,10 @@ async def monthly_check(b, base):
             check("check: comes back at the next item", await t.text("#mc .mc-n") == "4 / 20")
     check("check: nothing says right or wrong before the end", not feedback)
     check("check: the score at the end", await t.text("#mc .mc-big b") == str(right) and await pg.locator("#mc .mc-list li").count() == 20)
+    await t.note_small()
+    TOUR_SMALL.update(t.small)
+    low = sorted((r, w) for w, r in t.lowc.items())
+    check("check: every text has enough contrast", not low, " | ".join(f"{r} {w}" for r, w in low[:6]))
     saved = json.loads(await pg.evaluate("() => localStorage.getItem('ra:check')"))
     m = saved.get("m", {}).get("2026-12", {})
     check("check: saved with its answers and when it ended", m.get("fin") and m.get("ans", []).count(1) == right and len(m.get("ids", [])) == 20)
@@ -834,12 +840,9 @@ async def main():
             await monthly_check(b, base)
             await b.close()
 
-            # --- 5. report: small touch targets seen in the tour (never fails)
+            # --- 5. touch targets seen in the tour: at least 44 by 44 (phase 4b; the card's progress bars: 44 tall)
             tiny = sorted(((s, w) for w, s in TOUR_SMALL.items()), key=lambda x: x[0])
-            u44 = [x for x in tiny if x[0] < 44]
-            print(f"\nreport  touch targets seen in the tour: {len(u44)} under 44px, {len(tiny)} under 48px (phase 4 aims for 48)")
-            for s, w in u44[:40]:
-                print(f"        {s:>3}px  {w}")
+            check("tour: every tap target is at least 44 by 44 pixels", not tiny, " | ".join(f"{s}px {w}" for s, w in tiny[:8]))
     finally:
         srv.terminate()
     print(("OK: " if not FAILS else "FAILED: ") + f"{PASSES[0]} passed, {len(FAILS)} failed")

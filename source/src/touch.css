@@ -1,0 +1,106 @@
+/* Touch targets (phase 4b): everything you can tap is at least 44 by 44 pixels. Loaded after every other style.
+   Two ways:
+   1. Buttons and chips that were 32-42px grow to 44 (a little taller, same look).
+   2. Small things that should keep their look (the card's progress bars, the speaker circles, text links) get a box
+      of 44 with a transparent edge and the same negative margin, so the page does not move. The colour stays inside
+      the old size (background-clip, and an inset ring instead of the border).
+   The one thing narrower than 44 is the card's progress bar: 11 bars share the width of the phone. Its screens are
+   also reachable with the next and back buttons, and its bars are 44 tall. */
+
+/* 1. grow to 44 */
+.ochip,
+.dm-n,
+.dm-sw button,
+.sw2 button,
+.fchip,
+.gy-chip,
+.tm-x,
+.jr-sz button,
+.abtn,
+.gy-open,
+.st-mini button {
+  min-height: 44px
+}
+.gy-slot {
+  height: 44px
+}
+.gy-tile {   /* a tile of one letter is narrow: 44 wide too */
+  min-height: 46px;
+  min-width: 44px
+}
+.st-mini button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center
+}
+.sw2 .sw2-say {
+  width: 44px
+}
+.rv-x,
+.gx-x {
+  width: 44px;
+  height: 44px
+}
+
+/* 2. a bigger box, the same look */
+.rv-seg button {   /* the bar is the <i> inside: 4px, centred */
+  height: 44px;
+  margin: -12px 0
+}
+.blk-h button {   /* text links in a block's heading */
+  min-height: 44px;
+  min-width: 44px;
+  margin: -4px 0
+}
+.tm-role {   /* "from the card of ..." under a term */
+  min-height: 44px;
+  margin: -1px 0 -9px
+}
+.say {   /* the speaker circle: 36 to see, 44 to tap */
+  width: 44px;
+  height: 44px;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px var(--border);
+  margin: -4px
+}
+.say.sm {   /* 28 to see, 44 to tap */
+  width: 44px;
+  height: 44px;
+  border-width: 8px;
+  margin: -8px;
+  margin-inline-start: -2px
+}
+/* the places that give the speaker its own margin: the same space as before, less the transparent edge */
+.dm-th .say {
+  margin: -4px
+}
+.gy-clue .say:not(.sm) {
+  margin-inline-start: 4px
+}
+.gy-clue .say.sm {
+  margin-inline-start: 0
+}
+.gy-use .say:not(.sm) {
+  margin-inline-start: 2px
+}
+.gy-use .say.sm {
+  margin-inline-start: -2px
+}
+.gx-v .say:not(.sm),
+.gy-sent .say:not(.sm) {
+  margin-inline-start: 0
+}
+.gx-v .say.sm,
+.gy-sent .say.sm {
+  margin-inline-start: -4px
+}
+.gy-mask .say {
+  margin: 6px -4px -4px auto
+}
+.sky-fam .sky-pad,
+.sky-fam:hover .sky-pad,
+.sky-fam:focus-visible .sky-pad {   /* the family name in the sky: a transparent area of 44px to tap */
+  fill: transparent;
+  stroke: none
+}

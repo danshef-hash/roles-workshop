@@ -1815,7 +1815,7 @@
           s && (t += '<circle cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '" r="9" class="sky-hit" data-open="' + n.id + '"><title>' + a(n.he) + ": " + T[e[n.id].st] + "</title></circle>")
         }), H.L.forEach(function(e) {
           var n = FAMS[e.f];
-          t += '<g class="sky-fam" data-skyfam="' + e.f + '" role="button" tabindex="0" aria-label="' + a(n.n) + ': רשימת התפקידים"><rect x="' + (e.x - 48) + '" y="' + (e.y - 13) + '" width="96" height="20" rx="10"/><text x="' + e.x + '" y="' + e.y + '">' + a(n.n.split(",")[0]) + "</text></g>"
+          t += '<g class="sky-fam" data-skyfam="' + e.f + '" role="button" tabindex="0" aria-label="' + a(n.n) + ': רשימת התפקידים"><rect class="sky-pad" x="' + (e.x - 48) + '" y="' + (e.y - 13) + '" width="96" height="46"/><rect x="' + (e.x - 48) + '" y="' + (e.y - 13) + '" width="96" height="20" rx="10"/><text x="' + e.x + '" y="' + e.y + '">' + a(n.n.split(",")[0]) + "</text></g>"
         }), t + "</svg>"
       }(q) + '<div class="sky-key" aria-hidden="true"><span>' + O({
         st: "x"
