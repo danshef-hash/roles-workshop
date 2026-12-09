@@ -1,4 +1,3 @@
-
 /* DataGuard: persistent storage + backup/restore for all apps on danshef-hash.github.io.
    Same file in every app. Opens from any element with data-dgopen; fills [data-dgstat] with a status line.
    Optional: an app can set window.DG_APP = { name, owns(key), extra(), restore(file, scope) } to put more of its data in

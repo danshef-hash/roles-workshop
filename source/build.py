@@ -5,7 +5,8 @@ manifest, plus the static files the site needs (icons, .nojekyll), so source/dis
     python3 source/build.py             build into source/dist
     python3 source/build.py --publish   build, then copy the built files to the repository root (what GitHub Pages serves)
 
-No dependencies beyond Python 3. The build only joins files: it never minifies or rewrites code."""
+No dependencies beyond Python 3. The build only joins files, each after a /* src/name */ comment: it never minifies
+or rewrites code, so what runs on the phone is the source as written."""
 import base64, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))   # source/
@@ -15,7 +16,7 @@ DIST = os.path.join(ROOT, "dist")
 
 # Bump on every release that changes a published file (index.html, sw.js or the manifest). The phone downloads the
 # new version only when this value changes. Format: roles-YYYY-MM-DD plus a letter for more releases on the same day.
-VERSION = "roles-2026-12-09b"
+VERSION = "roles-2026-12-09c"
 
 # Each {{slot}} in shell.html is filled with these files, joined in this order. The order matters: the files run as
 # one script per slot, top to bottom, and later files use what earlier ones define.
@@ -72,7 +73,7 @@ FONTS = [
 PUBLISHED = ["index.html", "sw.js", "manifest.webmanifest"]                 # built here, copied to the root by --publish
 STATIC = ["icon-192.png", "icon-512.png", "icon-maskable.png", ".nojekyll"]  # kept at the root, copied into dist
 
-SW = """/* סדנת התפקידים: offline cache. Bump VERSION on every release. */
+SW = """/* סדנת התפקידים: offline cache. Built by source/build.py: change VERSION there, on every release. */
 const VERSION = "@VERSION@";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable.png"];
 self.addEventListener("install", e => {
@@ -109,7 +110,7 @@ def read(name):
 
 
 def font_faces():
-    out = ""
+    out = "/* src/fonts: the embedded fonts, from FONTS in build.py */\n"
     for file, family, weight, rng in FONTS:
         p = os.path.join(SRC, "fonts", file)
         if not os.path.isfile(p):
@@ -118,22 +119,27 @@ def font_faces():
             b64 = base64.b64encode(f.read()).decode()
         out += (f"@font-face{{font-family:'{family}';font-style:normal;font-weight:{weight};font-display:swap;"
                 f"src:url(data:font/woff2;base64,{b64}) format('woff2');unicode-range:{rng}}}\n")
-    return "\n" + out
+    return out
 
 
 def slot_text(name, tag):
+    """the files of one slot, each after a comment with its name, so the page shows where every part comes from"""
     parts = []
     for f in SLOTS[name]:
-        text = font_faces() if f == "@fonts" else read(f)
-        if f != "@fonts":
-            want = ".js" if tag == "script" else ".css"
-            if not f.endswith(want):
-                fail(f"{f} is in the {tag} slot {name}")
+        if f == "@fonts":
+            parts.append(font_faces())
+            continue
+        want = ".js" if tag == "script" else ".css"
+        if not f.endswith(want):
+            fail(f"{f} is in the {tag} slot {name}")
+        text = read(f)
         # text that would end the <script> or <style> element early and break the page
         if re.search(r"</%s" % tag, text, re.I) or (tag == "script" and "<!--" in text):
             fail(f"{f} contains </{tag} or <!--, which would break the page")
-        parts.append(text)
-    return "".join(parts)
+        if not text.endswith("\n"):
+            text += "\n"
+        parts.append(f"/* src/{f} */\n" + text)
+    return "\n" + "".join(parts)
 
 
 def build_html():

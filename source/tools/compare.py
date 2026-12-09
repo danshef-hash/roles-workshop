@@ -6,9 +6,11 @@ formatting, renaming, moving data around).
 
 OLD_SITE and NEW_SITE are folders with index.html, for example a copy of the published site from before the change
 and source/dist. Both are played through the same tour as source/tests/test_smoke.py, in a fresh phone-sized browser,
-with Math.random seeded and the clock fixed, so the same build gives the same page every time. After every step the
+with Math.random seeded and the page's clock and timers faked (time moves only between steps, by the same amount in
+both builds), and with reduced motion (the app then skips its animations, which run on the screen's own clock), so the
+same build gives the same page every time, however fast it runs. After every step the
 page and the saved progress are recorded, and at the end the app's data (ROLES, TEAMS and the rest) as loaded in the
-browser. Every step must match. On a difference it prints the first step that differs and the text around it.
+browser. Every step must match (the page is compared without its <script> and <style> text, which is the code). On a difference it prints the first step that differs and the text around it.
 Exits with code 1 if anything differs. Set CHROME_PATH to use an installed Chrome."""
 import asyncio, datetime, hashlib, json, os, socket, subprocess, sys, time, zlib
 
@@ -19,11 +21,13 @@ import test_smoke as T   # noqa: E402  (the tour and its helpers)
 from playwright.async_api import async_playwright   # noqa: E402
 
 # Arena modes that run on a real-time clock (a 60-second round): what they save depends on timing, so they are left out.
-TIMED = ("blitz",)
+TIMED = ()
+INFO = []
 SEED = """(() => { let s = 20261209; Math.random = function () { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x80000000; }; })();"""
 WHEN = datetime.datetime(2026, 12, 9, 9, 0, tzinfo=datetime.timezone(datetime.timedelta(hours=2)))
 SNAP = """() => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); }
-  return [document.body.innerHTML, JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]))]; }"""
+  const page = document.body.cloneNode(true); page.querySelectorAll('script, style').forEach(e => e.remove());   // the page, not the code
+  return [page.innerHTML, JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]))]; }"""
 DATA = """() => JSON.stringify(['FAMS', 'ROLES', 'RTASK', 'STAGES', 'STAGE_ORDER', 'ROLEMETA', 'EDITZOOM', 'COMPARE', 'SENTSTEPS', 'TIER', 'OUTS',
   'OUT_ORDER', 'LEVELS', 'TIERNAME', 'FOCUS', 'ALT', 'ABBR', 'ROLEX_RAW', 'EMPH', 'TEAMS', 'LESSONS', 'DOMAINS', 'PROC_RAW', 'WW', 'DL', '__LEARN']
   .map(k => [k, window[k] === undefined ? null : window[k]]))"""
@@ -39,7 +43,10 @@ class Recorder(T.Tour):
         await super().tap(sel, timeout)
 
     async def wait(self, ms=220):
-        await super().wait(ms)
+        # page timers move only here, by the same amount in both builds; at least 400 ms, longer than the app's short
+        # closing timers (a sheet hides 230 ms after it closes), since a tap that waits for one gets no time otherwise
+        await self.pg.clock.run_for(max(ms, 400))
+        await self.pg.wait_for_timeout(40)
         html, ls = await self.pg.evaluate(SNAP)
         self.snaps.append((self.last, hashlib.sha1((html + ls).encode()).hexdigest(), zlib.compress(html.encode()), ls))
 
@@ -50,15 +57,18 @@ async def run(b, site):
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
     results = []
-    T.check = lambda name, ok, info="": results.append((name, bool(ok)))   # record the tour's checks quietly
+    T.check = lambda name, ok, info="": results.append((name, bool(ok))) or (None if ok else INFO.append(name + ": " + str(info)))
     try:
-        ctx = await b.new_context(viewport={"width": T.W, "height": T.H}, has_touch=True)
+        # reduced motion: the app then skips its real-time animations (Web Animations run on the screen's clock, not the page's)
+        ctx = await b.new_context(viewport={"width": T.W, "height": T.H}, has_touch=True, reduced_motion="reduce")
         await ctx.add_init_script(SEED)
         pg = await ctx.new_page()
-        await pg.clock.set_fixed_time(WHEN)
+        await pg.clock.install(time=WHEN - datetime.timedelta(seconds=10))   # fake timers: what a page timer does
+        await pg.clock.pause_at(WHEN)                                          # cannot depend on how fast a build runs
         t = Recorder(pg)
         await pg.goto(f"http://localhost:{port}/index.html")
-        await pg.wait_for_timeout(1500)
+        await pg.clock.run_for(1500)
+        await pg.wait_for_timeout(300)
         data0 = await pg.evaluate(DATA)
         await T.tour(t, skip=TIMED)
         await t.wait(600)
@@ -112,6 +122,10 @@ async def main():
         print("DIFFERENT results of the tour's checks:", [r for r in ra if r not in rb][:5], [r for r in rb if r not in ra][:5])
     else:
         print(f"the tour's {len(ra)} checks: same results ({sum(1 for _, ok in ra if ok)} passed in both)")
+        both = [n for n, ok in ra if not ok]
+        if both:
+            print("  failed in both (the tour runs on a frozen clock here, so a check that needs time to pass can fail):", "; ".join(both)[:300])
+            print("  " + " | ".join(INFO[:2])[:400])
     if ea or eb:
         print("page errors:", ea[:3], eb[:3])
     print("SAME BEHAVIOUR" if same else "BEHAVIOUR DIFFERS")

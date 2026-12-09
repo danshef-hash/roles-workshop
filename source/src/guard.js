@@ -1,4 +1,3 @@
-
 /* Role Atlas storage guard (v2026-12-09). Runs before every other script on the page.
    1. Own key prefix "ra:". Until this version the app used "promptlang:", shared with Prompt Lingo, which lives on the same
       address and still writes some keys there. The first run copies the old keys once; the old keys are left untouched.

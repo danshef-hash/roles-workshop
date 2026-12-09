@@ -1,4 +1,3 @@
-
 /* ===== מסע התפקידים: a daily path through all the roles ===== */
 (function(){
 "use strict";
@@ -295,4 +294,3 @@ window.__JR={doneToday:doneToday,count:count,step:step,hero:hero,open:open,state
 paint();
 if(window.renderHome)try{renderHome()}catch(e){}
 })();
-

@@ -1,1 +1,15 @@
-.hm-dgs{font-size:14px;color:var(--muted);margin:6px 0}:root{--dg-bg:var(--surface);--dg-text:var(--text);--dg-mute:var(--muted);--dg-line:var(--border-strong);--dg-acc:var(--act);--dg-on-acc:var(--surface);--dg-ok:var(--star-s);--dg-warn:#d9822b}
+.hm-dgs {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 6px 0
+}
+:root {
+  --dg-bg: var(--surface);
+  --dg-text: var(--text);
+  --dg-mute: var(--muted);
+  --dg-line: var(--border-strong);
+  --dg-acc: var(--act);
+  --dg-on-acc: var(--surface);
+  --dg-ok: var(--star-s);
+  --dg-warn: #d9822b
+}
