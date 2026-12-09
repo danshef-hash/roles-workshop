@@ -1,0 +1,58 @@
+# Runs on every push: checks the content, rebuilds the app from source/, makes sure the published files are exactly
+# that build, makes sure VERSION went up when they changed, and plays through the app in a phone-sized browser.
+# GitHub Pages publishes main on every push either way: a red run here means fix it and push again.
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Content checks (every source file compiles, every role, name, reference and number)
+        run: node source/tests/test_data.js
+
+      - name: Build from source
+        run: python source/build.py
+
+      - name: Published files are the build of source/
+        run: |
+          for f in index.html sw.js manifest.webmanifest; do
+            cmp "source/dist/$f" "$f" || { echo "::error file=$f::$f at the root is not the build of source/. Run: python3 source/build.py --publish"; exit 1; }
+          done
+
+      - name: VERSION went up when a published file changed
+        env:
+          BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then BEFORE=$(git rev-parse -q --verify HEAD~1 || true); fi
+          [ -n "$BEFORE" ] && git fetch -q --depth=1 origin "$BEFORE" 2>/dev/null || true
+          if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then echo "no earlier commit to compare with"; exit 0; fi
+          if git diff --quiet "$BEFORE" HEAD -- index.html manifest.webmanifest; then echo "index.html and the manifest did not change"; exit 0; fi
+          old=$(git show "$BEFORE:sw.js" | grep -o 'VERSION = "[^"]*"' || true)
+          new=$(grep -o 'VERSION = "[^"]*"' sw.js)
+          echo "before: $old   now: $new"
+          [ "$old" != "$new" ] || { echo "::error file=source/build.py::index.html or the manifest changed but VERSION did not. Bump VERSION in source/build.py and publish again."; exit 1; }
+
+      - name: Install browser
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Storage checks (browser)
+        run: python source/tests/test_storage.py source/dist
+
+      - name: Smoke checks (browser, 390 x 844)
+        run: python source/tests/test_smoke.py source/dist
