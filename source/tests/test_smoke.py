@@ -36,7 +36,7 @@ def readme_number(pattern):
 
 # Every key the app keeps under "ra:". Values are JSON unless the key is in TEXT_KEYS (the guard's RAW list).
 KNOWN_KEYS = {
-    "learned", "srs", "srsNew", "focus", "days", "termsKnown", "mx", "lib", "gym", "journey", "learn", "lessons",
+    "learned", "srs", "srsNew", "focus", "days", "termsKnown", "mx", "lib", "gym", "journey", "learn", "lessons", "daily",
     "last", "tab", "pmode", "fmode", "theme", "welcomed", "storyhint", "swiped", "gx", "srole", "steam", "smode",
     "slang", "cloud", "__t", "__ts", "__mig",
 }
@@ -107,10 +107,10 @@ class Tour:
         return await self.pg.evaluate("s => { const e = document.querySelector(s); return e ? e.innerText.trim() : ''; }", sel)
 
     async def open_layers(self):
-        return await self.pg.evaluate("() => ['#sheet', '#rview', '#gx', '#gym', '#lrn', '#jrn'].filter(s => { const e = document.querySelector(s); return e && !e.hidden; })")
+        return await self.pg.evaluate("() => ['#sheet', '#rview', '#gx', '#gym', '#lrn', '#jrn', '#dw'].filter(s => { const e = document.querySelector(s); return e && !e.hidden; })")
 
     CLOSE = [("#rview", "#rview .rv-x"), ("#gx", "#gx .gx-x"), ("#gym", "#gym .gy-x"), ("#lrn", "#lrn .lr-x"),
-             ("#jrn", "#jrn .jr-x"), ("#sheet", "#sheetBg")]
+             ("#jrn", "#jrn .jr-x"), ("#sheet", "#sheetBg"), ("#dw", "#dw .dw-x")]
 
     async def close_all(self, keep=()):
         """close whatever is open (except the layers in keep): Escape first, then each layer's own close button"""
@@ -201,6 +201,13 @@ async def new_page(b, base, seed=None, clock=None):
     return ctx, pg, t
 
 
+async def open_more(t):
+    """the practice tab keeps every way to practise except the daily workout in 'more ways to practise'"""
+    await t.tap('nav.ap-tabs button[data-tab="prac"]')
+    if not await t.pg.evaluate("() => document.getElementById('prMore').open"):
+        await t.tap("#prMore > summary")
+
+
 async def tour(t, skip=()):
     """the whole tour; skip names arena modes to leave out (source/tools/compare.py skips the ones run by a clock)"""
     pg = t.pg
@@ -212,6 +219,7 @@ async def tour(t, skip=()):
         await t.note_small()
 
     async def tabs():
+        check("practice: the other ways to practise start folded", not await pg.evaluate("() => document.getElementById('prMore').open"))
         for tab in ["home", "bank", "find", "studio", "prac"]:
             await t.tap(f'nav.ap-tabs button[data-tab="{tab}"]')
             txt = await t.text(f'section[data-sec="{tab}"]')
@@ -321,7 +329,7 @@ async def tour(t, skip=()):
         await t.no_sideways("studio")
 
     async def practice():
-        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        await open_more(t)
         await t.tap('.pm-sw button[data-pm="srs"]')
         await t.play("#srs", 14, "daily review")
         for pm, root in [("terms", "#terms"), ("who", "#who"), ("game", "#placeGame")]:
@@ -333,7 +341,7 @@ async def tour(t, skip=()):
     async def boosts():
         for boost in ["tip", "pairs", "split"]:
             await t.close_all()
-            await t.tap('nav.ap-tabs button[data-tab="prac"]')
+            await open_more(t)
             await t.tap('.pm-sw button[data-pm="srs"]')
             check(f"boost {boost}: offered", await pg.locator(f'[data-boost="{boost}"]').count() > 0)
             await t.tap(f'[data-boost="{boost}"]')
@@ -343,7 +351,7 @@ async def tour(t, skip=()):
             await t.close_all()
 
     async def mixed():
-        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        await open_more(t)
         await t.tap("#gxEntry")
         check("mixed round: opens", await t.visible("#gx"))
         await t.play("#gx", 30, "mixed round")
@@ -356,7 +364,7 @@ async def tour(t, skip=()):
         await t.close_all()
 
     async def arena():
-        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        await open_more(t)
         await t.tap("#gyEntry")
         check("arena: opens", await t.visible("#gym"))
         modes = await pg.evaluate("() => [...document.querySelectorAll('#gym [data-gym]')].filter(b => !b.classList.contains('dis') && b.getAttribute('aria-disabled') !== 'true').map(b => b.dataset.gym)")
@@ -365,7 +373,7 @@ async def tour(t, skip=()):
             async def one():
                 if not await t.visible(f'#gym [data-gym="{mode}"]'):
                     await t.close_all()
-                    await t.tap('nav.ap-tabs button[data-tab="prac"]')
+                    await open_more(t)
                     await t.tap("#gyEntry")
                 await t.tap(f'#gym [data-gym="{mode}"]')
                 await t.play("#gym", 10, f"arena {mode}", min_states=2)
@@ -377,7 +385,7 @@ async def tour(t, skip=()):
         check("arena: closes", not await t.visible("#gym"))
 
     async def foundations():
-        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        await open_more(t)
         await t.tap("#lrEntry")
         check("foundations: opens", await t.visible("#lrn"))
         lessons = await pg.locator("#lrn [data-ls]").count()
@@ -395,7 +403,7 @@ async def tour(t, skip=()):
         await t.close_all()
 
     async def hats():
-        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        await open_more(t)
         await t.tap("#htEntry")
         n = await pg.locator("#lrn [data-h]").count()
         check("hats map: lists its areas", n > 0, f"{n} areas")
@@ -416,14 +424,80 @@ async def tour(t, skip=()):
         await t.close_all()
 
     async def journey():
-        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        await open_more(t)
         await t.tap("#jrEntry")
         check("journey: opens", await t.visible("#jrn"))
-        check("journey: offers doors", await pg.locator("#jrn [data-door]").count() > 0)
-        await t.play("#jrn", 45, "journey station", min_states=6)
+        if await pg.evaluate("() => __JR.doneToday()"):   # the daily workout already ran today's station
+            check("journey: today's station is done, and it says so", len(await t.text("#jrn")) > 20)
+            await t.play("#jrn", 12, "journey after today's station", min_states=2)
+        else:
+            check("journey: offers doors", await pg.locator("#jrn [data-door]").count() > 0)
+            await t.play("#jrn", 45, "journey station", min_states=6)
         await t.no_sideways("journey")
         await t.close_all()
         check("journey: closes", not await t.visible("#jrn"))
+
+    async def daily():
+        await t.tap('nav.ap-tabs button[data-tab="prac"]')
+        check("practice: the daily workout card is first, with its three parts", await pg.locator("#dwCard .dw-plan .step").count() == 3)
+        await t.tap('nav.ap-tabs button[data-tab="home"]')
+        check("home: one button for the daily workout", await pg.locator(".sky-hero [data-dw], [data-dw].sky-go").count() == 1 and "האימון של היום" in await t.text("[data-dw].sky-go"))
+        await t.tap("[data-dw].sky-go")
+        check("daily: opens its layer with three steps", await t.visible("#dw") and await pg.locator("#dw .dw-steps li").count() == 3)
+        first = await pg.evaluate("() => DAILY.info()")
+        seen = []
+
+        async def play_until(root, done_sel, limit=70):
+            for _ in range(limit):
+                if await pg.locator(done_sel).count():
+                    return True
+                sig = await pg.evaluate(PICK, [root, []])
+                if sig is None:
+                    break
+                try:
+                    await pg.click("[data-pick]", timeout=2500)
+                except Exception:
+                    pass
+                await t.wait(150)
+                if [l for l in await t.open_layers() if l not in ("#dw", root)]:
+                    await t.close_all(keep=("#dw", root))
+            return await pg.locator(done_sel).count() > 0
+
+        for _ in range(8):   # follow the parts in whatever order today's progress gives
+            if await t.visible("#gx"):
+                seen.append("names")
+                check("daily: the names part ends with a button back to the workout", await play_until("#gx", "#gx .dw-cont"))
+                await t.tap("#gx .dw-cont")
+            elif await t.visible("#jrn"):
+                seen.append("new")
+                check("daily: the station ends with a button back to the workout", await play_until("#jrn", "#jrn .dw-cont"))
+                await t.tap("#jrn .dw-cont")
+            elif await pg.locator("#dw #srs .srs-card").count():
+                seen.append("review")
+                for _ in range(80):
+                    if not await pg.locator("#dw #srs .srs-card").count():
+                        break
+                    if await pg.locator("#dw .srs-flip").is_visible():
+                        await t.tap("#dw .srs-flip")
+                    await t.tap("#dw .srs-grade button >> nth=2")
+                check("daily: the review ends with a button to go on", await pg.locator("#dw [data-dwnext]").count() == 1)
+                await t.tap("#dw [data-dwnext]")
+            elif await pg.locator("#dw [data-dwgo]").count():
+                await t.tap("#dw [data-dwgo]")
+            else:
+                break
+        want = [k for k in ("review", "names", "new") if first[k]["todo"]]
+        check("daily: runs each part that had something to do, in order", seen == want, f"ran {seen}, expected {want}")
+        check("daily: the parts open on top of the workout layer", await t.visible("#dw"))
+        check("daily: the summary shows the main number", "שולף באנגלית" in await t.text("#dw .dw-end"))
+        saved = json.loads(await pg.evaluate("() => localStorage.getItem('ra:daily') || '{}'"))
+        check("daily: saves the day, its start and that it finished", saved.get("d") and saved.get("fin") == saved.get("d") and len(saved.get("start", [])) == 4, str(saved))
+        await t.tap("#dw [data-dwstop]")
+        check("daily: closes", not await t.visible("#dw"))
+        info = await pg.evaluate("() => DAILY.info()")
+        check("daily: roles met today wait for tomorrow's review", info["review"]["todo"] == 0 and info["new"]["todo"] == 0, str(info))
+        check("home: says the workout is done", "סיימתם את האימון של היום" in await t.text('section[data-sec="home"]'))
+        await t.no_sideways("daily")
 
     async def back_home():
         await t.tap('nav.ap-tabs button[data-tab="home"]')
@@ -431,7 +505,7 @@ async def tour(t, skip=()):
 
     for name, fn in [("first run", first_run), ("tabs", tabs), ("home", home), ("bank", bank), ("card", card), ("find", find),
                      ("studio", studio), ("boosts", boosts), ("practice", practice), ("mixed round", mixed), ("arena", arena),
-                     ("foundations", foundations), ("hats map", hats), ("journey", journey), ("home again", back_home)]:
+                     ("foundations", foundations), ("hats map", hats), ("daily workout", daily), ("journey", journey), ("home again", back_home)]:
         await t.section(name, fn)
 
 
@@ -522,8 +596,12 @@ async def main():
                 if learned:
                     rid = sorted(learned)[0]
                     check(f"{name}: a learned role still counts as learned", await pg.evaluate("id => isLearned(id)", rid), rid)
+                if learned:
+                    todo = await pg.evaluate("() => DAILY.info().review.todo")
+                    check(f"{name}: roles met on an earlier day get review cards in the daily workout", todo > 0, f"{todo} cards")
                 for tab in ["home", "bank", "prac"]:
                     await t.tap(f'nav.ap-tabs button[data-tab="{tab}"]')
+                await open_more(t)
                 await t.tap('.pm-sw button[data-pm="srs"]')
                 await t.wait(600)
                 now = await pg.evaluate(LS_ALL)

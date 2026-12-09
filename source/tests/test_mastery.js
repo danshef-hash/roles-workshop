@@ -70,6 +70,15 @@ check("English strength 3 in the arena: recalls in English", lv("copy") === 2);
 save({ gym: { r: { copy: { en: 2, he: 5, t: 1 } } } });
 check("strong in Hebrew only: recognises", lv("copy") === 1);
 check("the recall box is 3", M.RECALL_BOX === 3);
+save({ srs: { "copy:a": { b: 4, due: 1, en: 0 } } });
+check("box 4 but the English name did not come last time: recognises", lv("copy") === 1);
+check("the next step says the English name did not come", /לא עלה/.test(M.next("copy")));
+save({ srs: { "copy:a": { b: 4, due: 1, en: 1 } } });
+check("box 4 and the English name came: recalls", lv("copy") === 2);
+save({ srs: { "copy:a": { b: 3, due: 1, en: "0" } } });
+check("an en flag that is not 0 or 1 is ignored", lv("copy") === 2);
+save({ srs: { "copy:a": { b: 4, due: 1, en: 0 } }, gym: { r: { copy: { en: 3 } } } });
+check("the arena can still show recall when the review flag says no", lv("copy") === 2);
 
 /* ---------- level 3: uses it ---------- */
 save({ srs: srs({ "copy:a": 3, "copy:b": 3, "copy:c": 2 }) });

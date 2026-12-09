@@ -16,7 +16,7 @@ DIST = os.path.join(ROOT, "dist")
 
 # Bump on every release that changes a published file (index.html, sw.js or the manifest). The phone downloads the
 # new version only when this value changes. Format: roles-YYYY-MM-DD plus a letter for more releases on the same day.
-VERSION = "roles-2026-12-09e"
+VERSION = "roles-2026-12-09f"
 
 # Each {{slot}} in shell.html is filled with these files, joined in this order. The order matters: the files run as
 # one script per slot, top to bottom, and later files use what earlier ones define.
@@ -24,7 +24,7 @@ SLOTS = {
     "guard": ["guard.js"],              # first script in <head>: wraps localStorage before anything else runs
     "guard_css": ["guard.css"],         # the banner the guard shows when saving fails or progress was restored
     "dark_boot": ["dark-boot.js"],      # dark theme only, set before the first paint
-    "style": ["@fonts", "style.css", "levels.css", "names.css"],   # @fonts = the @font-face rules built from FONTS below
+    "style": ["@fonts", "style.css", "levels.css", "names.css", "daily.css"],   # @fonts = the @font-face rules built from FONTS below
     "gym_css": ["gym.css"],             # English arena
     "dark_css": ["dark.css"],           # dark palette (the only theme)
     "learn_css": ["learn.css"],         # foundations and hats map
@@ -48,7 +48,7 @@ SLOTS = {
     ],
     "gym": ["gym.js"],                  # English arena
     "learn": ["learn.js"],              # foundations (8 lessons) and the hats map (12 areas)
-    "journey": ["journey.js"],          # role journey
+    "journey": ["journey.js", "daily.js"],   # role journey; the daily workout (review, names, journey station)
     "sw_register": ["sw-register.js"],  # registers sw.js for offline use
     "dataguard_css": ["dataguard.css"],
     "dataguard": ["dataguard.js"],      # DataGuard: the same file as in the other apps on this address (backup to a file)

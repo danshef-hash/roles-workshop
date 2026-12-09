@@ -2,7 +2,8 @@
      0 חדש            not met yet
      1 מזהה           met: through the journey, marked as learned, a card in the daily review, or a right answer in a game
      2 שולף באנגלית   recalls the English name: card a ("who does this?") in box 3 or higher, so it came back the
-                      first time and again the next day (RECALL_BOX); or English strength 3 or more in the arena
+                      first time and again the next day (RECALL_BOX), and its last review did not say the English
+                      name failed (en: 0 on the card, written since phase 2c); or English strength 3+ in the arena
      3 משתמש          recalls it and knows when to pick it and what to write: also card b ("who fits?") in box 3 or
                       higher and card c ("the nuance") in box 2 or higher
    Reads ra:srs, ra:learned, ra:journey, ra:gym and ra:gx. Any of them can be missing or damaged: it counts as empty. */
@@ -36,6 +37,12 @@ var MASTERY = function() {
     };
   }
 
+  /* card a's last English result: 1 came, 0 did not, undefined for cards graded before phase 2c */
+  function lastEn(s, id) {
+    var c = s.srs[id + ":a"];
+    return c && (c.en === 0 || c.en === 1) ? c.en : undefined;
+  }
+
   function box(s, id, side) {
     var c = s.srs[id + ":" + side];
     return c && typeof c.b === "number" ? c.b : 0;
@@ -50,6 +57,7 @@ var MASTERY = function() {
     var g = s.gym[id] || {}, x = s.gx[id];
     return {
       a: box(s, id, "a"),
+      aen: lastEn(s, id),
       b: box(s, id, "b"),
       c: box(s, id, "c"),
       card: !!(s.srs[id + ":a"] || s.srs[id + ":b"] || s.srs[id + ":c"]),
@@ -63,7 +71,7 @@ var MASTERY = function() {
 
   function fromFacts(f) {
     if (!(f.learned || f.met || f.card || f.en >= 1 || f.he >= 1 || f.right >= 1)) return 0;
-    if (!(f.a >= RECALL_BOX || f.en >= 3)) return 1;
+    if (!((f.a >= RECALL_BOX && f.aen !== 0) || f.en >= 3)) return 1;
     return f.b >= 3 && f.c >= 2 ? 3 : 2;
   }
 
@@ -100,6 +108,7 @@ var MASTERY = function() {
     var f = facts(id, s || snapshot()), lv = fromFacts(f);
     if (lv === 0) return "פוגשים אותו במסע התפקידים או בכרטיס שלו, והוא נכנס לחזרה היומית.";
     if (lv === 1) {
+      if (f.a >= RECALL_BOX && f.aen === 0) return "בחזרה האחרונה השם באנגלית לא עלה. כשהוא יעלה בחזרה הבאה, הוא חוזר ל\"שולף\".";
       var left = Math.max(1, RECALL_BOX - Math.max(1, f.a));
       if (!f.card) return "הכרטיס \"מי עושה את זה?\" שלו נכנס לחזרה היומית. כשהשם באנגלית עולה לכם בו " + (RECALL_BOX - 1 === 2 ? "פעמיים, בפעם הראשונה ושוב למחרת" : (RECALL_BOX - 1) + " פעמים ברצף") + ", הוא עובר ל\"שולף\".";
       return left === 1 ? "עוד חזרה אחת שבה השם באנגלית עולה, והוא עובר ל\"שולף\"." : "עוד " + (left === 2 ? "שתי" : left) + " חזרות שבהן השם באנגלית עולה, והוא עובר ל\"שולף\".";

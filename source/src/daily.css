@@ -1,0 +1,271 @@
+/* The daily workout (phase 2): the layer, its three steps, the card in the practice tab and "more ways to practise".
+   Built only from the app's existing colour tokens. */
+html.dw-lock body {
+  overflow: hidden
+}
+.dw .gx-top {
+  gap: 10px
+}
+.dw-steps {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none
+}
+.dw-steps li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.2
+}
+.dw-steps li i {
+  font-style: normal
+}
+.dw-steps li.cur {
+  border-color: var(--act);
+  color: var(--text);
+  background: var(--act-soft)
+}
+.dw-steps li.done {
+  color: var(--star-t);
+  border-color: var(--star-s)
+}
+.dw-body {
+  padding-bottom: 32px
+}
+.dw-body #srs {
+  margin-top: 4px
+}
+.dw-mid,
+.dw-end {
+  text-align: center;
+  padding: 28px 6px 10px
+}
+.dw-mid h2,
+.dw-end h2 {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+  margin: 6px 0 8px;
+  border: 0;
+  padding: 0
+}
+.dw-k {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--act)
+}
+.dw-ok {
+  margin: 0 0 14px;
+  font-weight: 700;
+  color: var(--star-t)
+}
+.dw-d {
+  margin: 0 auto 20px;
+  max-width: 32ch;
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.5
+}
+.dw-mid .go,
+.dw-end .go {
+  display: block;
+  width: 100%;
+  min-height: 52px
+}
+.dw-mid .abtn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  min-height: 48px
+}
+.dw-big {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 12px
+}
+.dw-big b {
+  font-family: var(--f-display);
+  font-size: 72px;
+  line-height: .9;
+  color: var(--star)
+}
+.dw-big span {
+  text-align: start;
+  font-weight: 600;
+  line-height: 1.35
+}
+.dw-rows {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-l);
+  padding: 4px 16px;
+  margin: 0 0 18px
+}
+.dw-row {
+  display: grid;
+  grid-template-columns: 1fr auto 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--border);
+  text-align: start
+}
+.dw-row:first-child {
+  border-top: 0
+}
+.dw-row b {
+  font-variant-numeric: tabular-nums
+}
+.dw-row em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 13px;
+  text-align: end
+}
+.dw-row em.up {
+  color: var(--star-t)
+}
+.dw-row em.down {
+  color: var(--muted)
+}
+.dw-next {
+  margin-top: 14px
+}
+.dw-next .go,
+.gx-endb .dw-cont,
+.jr-end .dw-cont {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-bottom: 10px
+}
+.jr-end .dw-cont {
+  margin-top: 14px
+}
+
+/* the card at the top of the practice tab */
+.dw-c {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-l);
+  padding: 14px 16px 16px;
+  margin: 0 0 16px
+}
+.dw-c-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px
+}
+.dw-c-h h3 {
+  margin: 0;
+  font-size: 20px
+}
+.dw-c-h span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted)
+}
+.dw-c-h span.ok {
+  color: var(--star-t)
+}
+.dw-c .plan {
+  margin: 10px 0 12px
+}
+.dw-go {
+  display: block;
+  width: 100%;
+  min-height: 52px
+}
+.dw-c-done {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px
+}
+
+/* more ways to practise */
+.pr-more {
+  margin: 4px 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  padding: 0 14px
+}
+.pr-more>summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 0
+}
+.pr-more>summary::-webkit-details-marker {
+  display: none
+}
+.pr-more>summary::after {
+  content: "‹";
+  font-size: 22px;
+  color: var(--muted);
+  transition: transform .15s
+}
+.pr-more[open]>summary::after {
+  transform: rotate(-90deg)
+}
+.pr-more>summary span {
+  display: flex;
+  flex-direction: column
+}
+.pr-more>summary b {
+  font-size: 16px
+}
+.pr-more>summary small {
+  font-size: 13px;
+  color: var(--muted)
+}
+.pr-more[open] {
+  padding-bottom: 14px
+}
+.pr-g {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: .3px
+}
+
+/* the "who does this?" card asks about the English name */
+.srs-ask {
+  margin: 12px 0 0;
+  font-weight: 700;
+  text-align: center
+}
+.srs-grade.en3 button {
+  font-size: 13.5px;
+  line-height: 1.25
+}
+.dw-plan .step.na .ck {
+  color: var(--muted);
+  border-style: dashed
+}
+.dw-steps li.na {
+  opacity: .6
+}

@@ -228,7 +228,8 @@ function finish(){var pk=S.pk,t=today(),c0=count();
  var base=pk.q.filter(function(q){return !q.rq});pk.ok=base.filter(function(q){return q.res===1}).length;pk.all=base.length;
  pk.ph="done";pk.c1=count();pk.c0=Math.min(pk.c0==null?c0:pk.c0,c0);save();
  pk.ids.forEach(function(id){if(window.isLearned&&!isLearned(id)&&window.toggleLearned)toggleLearned(id)});
- done()}
+ done();
+ document.dispatchEvent(new CustomEvent("jrdone",{detail:{ids:pk.ids.slice()}}))}
 function burst(){var s='<svg viewBox="0 0 120 120" width="120" height="120">';for(var i=0;i<12;i++){var a=i*30*Math.PI/180,x1=60+Math.cos(a)*22,y1=60+Math.sin(a)*22,x2=60+Math.cos(a)*(i%2?44:52),y2=60+Math.sin(a)*(i%2?44:52);s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" class="'+(i%2?"b2":"b1")+'"/>'}
  return s+'<circle cx="60" cy="60" r="15" class="bc"/><path d="m53 60 5 5 9-10" class="bk"/></svg>'}
 function done(){view="done";var pk=S.pk,T=ROLES.length,c1=count(),c0=pk.c0||0;BACK.hidden=true;seg([]);NUM.textContent="";foot(null);

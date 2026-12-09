@@ -230,6 +230,9 @@
     var t = v.r[e];
     return t ? (t.he || 0) + (t.en || 0) + .6 * (t.slow || 0) + .4 * (t.lap || 0) : 0
   }
+  window.__tipCount = function() {
+    return M().length
+  };
   var T = {
     x: "משתמש",
     l: "שולף באנגלית",
@@ -1328,7 +1331,9 @@
 
       function u(e) {
         if (s[e.id]) return !1;
-        if (!inFocus(e.r) && !isLearned(e.r.id)) return !1;
+        if (!isLearned(e.r.id)) return !1;
+        var lt = LEARNED[e.r.id];
+        if ("a" === e.t && "number" == typeof lt && lt > 1e12 && Math.floor((lt - 6e4 * new Date(lt).getTimezoneOffset()) / 864e5) >= d()) return !1;   /* met today: its first card comes tomorrow */
         if ("b" === e.t) {
           var t = s[e.r.id + ":a"];
           return !!(t && t.b >= 2)
@@ -1431,7 +1436,7 @@
         else if (a.target.closest(".srs-home")) M();
         else {
           var c = a.target.closest("[data-g]");
-          c && function(a) {
+          c && (noEn = !!c.dataset.noen), c && function(a) {
             if ("n" === b.t) return b.ls.forEach(function(e) {
               2 === a ? A(b.r.id, e) : W(b.r.id, e, .5)
             }), E(), y++, h("srs"), O(), void(2 !== a || n.matches || t.insertAdjacentHTML("afterbegin", '<i class="burst" aria-hidden="true"></i>'));
@@ -1444,7 +1449,7 @@
                 due: r
               }), "c" !== b.t) {
               var p = !!e('[data-nl="he"][aria-pressed="true"]', t),
-                f = !!e('[data-nl="en"][aria-pressed="true"]', t);
+                f = !!e('[data-nl="en"][aria-pressed="true"]', t) || noEn;
               if (p && W(u, "he"), f && W(u, "en"), p || f) {
                 if (2 === a && (a = 1), !L[u]) {
                   L[u] = 1;
@@ -1475,12 +1480,13 @@
                 } [o.b])
               }
             else 1 === a ? o.due = r + 1 : (o.b = 1, o.due = r, g.push(b));
-            s[b.id] = o, y++, l(), h("srs"), O(), 2 !== a || n.matches || t.insertAdjacentHTML("afterbegin", '<i class="burst" aria-hidden="true"></i>')
+            "a" === b.t && (o.en = f || 0 === a ? 0 : 2 === a ? 1 : o.en), s[b.id] = o, y++, l(), h("srs"), O(), 2 !== a || n.matches || t.insertAdjacentHTML("afterbegin", '<i class="burst" aria-hidden="true"></i>')
           }(+c.dataset.g)
         }
       });
       var q = 0,
-        T = 0;
+        T = 0,
+        noEn = !1;
 
       function O() {
         if (S = !1, b = g.shift(), q = Date.now(), T = 0, b)
@@ -1497,7 +1503,7 @@
               var t = p(e[0]);
               return t ? t.he : ""
             }).filter(Boolean).join(", ") : s.not;
-            t.innerHTML = '<div class="srs-card" style="border-top-color:var(--' + i.c + '-br)"><div class="srs-meta"><span style="color:var(--' + i.c + ')">' + a(i.n) + "</span><span>נשארו " + (g.length + 1) + "</span></div>" + e + '<div class="srs-back">' + n + '<p class="srs-conf">לא להתבלבל עם: ' + a(c) + "</p>" + ("c" !== b.t ? '<div class="srs-nm"><span>היה שם שלא עלה לכם? סמנו אותו:</span><button data-nl="he" aria-pressed="false">השם בעברית</button><button data-nl="en" aria-pressed="false">השם באנגלית</button></div>' : "") + '</div><button class="go srs-flip">הפוך</button><div class="srs-grade"><button data-g="0" class="g0">לא ידעתי</button><button data-g="1" class="g1">כמעט</button><button data-g="2" class="g2">ידעתי</button></div></div>'
+            t.innerHTML = '<div class="srs-card" style="border-top-color:var(--' + i.c + '-br)"><div class="srs-meta"><span style="color:var(--' + i.c + ')">' + a(i.n) + "</span><span>נשארו " + (g.length + 1) + "</span></div>" + e + '<div class="srs-back">' + n + '<p class="srs-conf">לא להתבלבל עם: ' + a(c) + "</p>" + ("b" === b.t ? '<div class="srs-nm"><span>היה שם שלא עלה לכם? סמנו אותו:</span><button data-nl="he" aria-pressed="false">השם בעברית</button><button data-nl="en" aria-pressed="false">השם באנגלית</button></div>' : "a" === b.t ? '<p class="srs-ask">השם באנגלית עלה לכם?</p>' : "") + '</div><button class="go srs-flip">הפוך</button>' + ("a" === b.t ? '<div class="srs-grade en3"><button data-g="0" class="g0">לא עלה</button><button data-g="1" data-noen="1" class="g1">רק בעברית</button><button data-g="2" class="g2">עלה באנגלית</button></div></div>' : '<div class="srs-grade"><button data-g="0" class="g0">לא ידעתי</button><button data-g="1" class="g1">כמעט</button><button data-g="2" class="g2">ידעתי</button></div></div>')
           } else {
             var l = b.r,
               h = FAMS[l.f],
@@ -1510,7 +1516,13 @@
           }
         else {
           var v = x();
-          t.innerHTML = '<div class="plain"><span class="t">כל הכבוד!</span>סיימתם ' + y + " כרטיסים. מה שידעתם יחזור בעוד כמה ימים, ומה ששכחתם יחזור מחר.</div>" + (v.length ? '<button class="go srs-boost" data-boost="today"><span>חיזוק של שתי דקות על מה שלא עלה היום</span><b>' + v.length + "</b></button>" : "") + '<button class="abtn srs-home">חזרה למסך הסיכום</button>'
+          setTimeout(function() {
+            document.dispatchEvent(new CustomEvent("srsdone", {
+              detail: {
+                n: y
+              }
+            }))
+          }), t.innerHTML = '<div class="plain"><span class="t">כל הכבוד!</span>סיימתם ' + y + " כרטיסים. מה שידעתם יחזור בעוד כמה ימים, ומה ששכחתם יחזור מחר.</div>" + (v.length ? '<button class="go srs-boost" data-boost="today"><span>חיזוק של שתי דקות על מה שלא עלה היום</span><b>' + v.length + "</b></button>" : "") + '<button class="abtn srs-home">חזרה למסך הסיכום</button>'
         }
       }
       document.addEventListener("focuschange", function() {
@@ -1795,7 +1807,7 @@
         q[e.id].lv >= 2 && j++, q[e.id].due && C++
       });
       var R = v ? '<button class="go sky-go" data-go="prac" data-pm="srs"><span>להתחיל את החזרה של היום</span><b>' + v + "</b></button>" : L ? W ? '<p class="sky-done">סיימתם את היום. השמיים יחכו לכם מחר.</p>' + (M().length ? '<button class="abtn sky-more" data-boost="tip">' + M().length + ' שמות מחכים לבדיקה. שתי דקות של "על קצה הלשון"</button>' : '<button class="abtn sky-more" data-gx>בא לכם עוד? סבב מעורב של עשרה סיבובים</button>') : '<button class="go sky-go" data-go="prac" data-pm="terms"><span>חמש מילים מקצועיות</span></button>' : (window.__JR ? __JR.hero() : '<button class="go sky-go" data-open="' + b.id + '"><span>לפתוח את תפקיד היום: ' + a(b.he) + "</span></button>");
-      A += '<section class="sky-hero"><p class="date">יום ' + s[E.getDay()] + ", " + E.getDate() + " " + i[E.getMonth()] + '</p><h2 class="sky-h">השמיים שלך</h2><p class="sky-main"><b>' + j + '</b><span>מתוך ' + ROLES.length + ' תפקידים<br>שאני שולף באנגלית</span></p>' + (C ? '<p class="sky-lead"><b>' + C + "</b> מחכים לחזרה היום.</p>" : "") + function(e) {
+      window.DAILY && (R = DAILY.hero()), A += '<section class="sky-hero"><p class="date">יום ' + s[E.getDay()] + ", " + E.getDate() + " " + i[E.getMonth()] + '</p><h2 class="sky-h">השמיים שלך</h2><p class="sky-main"><b>' + j + '</b><span>מתוך ' + ROLES.length + ' תפקידים<br>שאני שולף באנגלית</span></p>' + function(e) {
         var t = '<svg class="sky" viewBox="0 0 330 304" role="group" aria-label="השמיים שלך: כל ' + ROLES.length + ' התפקידים לפי משפחה">';
         return H.E.forEach(function(e) {
           var a = H.P[e[0]],
@@ -1827,7 +1839,7 @@
         var D = e - P;
         I += '<span class="d' + (u(D) ? " on" : "") + (D === e ? " td" : "") + '" title="' + (u(D) ? "תרגלתם" : "לא תרגלתם") + '"><i aria-hidden="true">🔥</i>' + ["א", "ב", "ג", "ד", "ה", "ו", "ש"][f(D).getDay()] + "</span>"
       }
-      A += '<div class="streak"><div class="wk" aria-label="השבוע האחרון">' + I + '</div><span class="sk">' + (r ? "<b>" + r + "</b> " + (1 === r ? "יום" : "ימים") + " ברצף" : "תרגלו היום כדי להתחיל רצף") + "</span></div>", A += '<ol class="plan">', A += '<li><button class="step' + (S ? " done" : "") + '" data-go="prac" data-pm="srs"><span class="ck">' + (S ? "✓" : "1") + '</span><span class="tx"><b>חזרה יומית</b><small>' + (v ? v + " כרטיסים מחכים, בערך " + Math.max(1, Math.round(.25 * v)) + " דקות" : t.srs ? "סיימתם להיום" : "אין כרטיסים שמחכים היום") + "</small></span>" + ht + "</button></li>", A += window.__JR ? __JR.step(ht) : '<li><button class="step' + (L ? " done" : "") + '" data-open="' + b.id + '"><span class="ck">' + (L ? "✓" : "2") + '</span><span class="tx"><b>תפקיד היום: ' + a(b.he) + "</b><small>" + (L ? "פתחתם את הכרטיס היום" : b.anc ? a(b.anc) : "פתחו את הכרטיס וקראו אותו") + "</small></span>" + ht + "</button></li>", A += '<li><button class="step' + (W ? " done" : "") + '" data-go="prac" data-pm="terms"><span class="ck">' + (W ? "✓" : "3") + '</span><span class="tx"><b>חמש מילים מקצועיות</b><small>' + Math.min(w, 5) + " מתוך 5 היום</small></span>" + ht + "</button></li></ol></section>";
+      A += '<div class="streak"><div class="wk" aria-label="השבוע האחרון">' + I + '</div><span class="sk">' + (r ? "<b>" + r + "</b> " + (1 === r ? "יום" : "ימים") + " ברצף" : "תרגלו היום כדי להתחיל רצף") + "</span></div>", A += (window.DAILY ? DAILY.steps(ht) : "") + "</section>";
       var F = o("lessons", {}),
         B = LESSONS.filter(function(e) {
           return F[e.id]
@@ -1900,7 +1912,7 @@
     }), n.addEventListener("keydown", function(e) {
       var t = e.target.closest && e.target.closest("[data-skyfam]");
       !t || "Enter" !== e.key && " " !== e.key || (e.preventDefault(), de("fam", F(t.dataset.skyfam)))
-    }), ["actchange", "srschange", "learnedchange", "focuschange", "syncstatus", "syncload", "mxchange"].forEach(function(e) {
+    }), ["actchange", "srschange", "learnedchange", "focuschange", "syncstatus", "syncload", "mxchange", "dailychange"].forEach(function(e) {
       document.addEventListener(e, function() {
         "home" === fe && v()
       })
@@ -3328,7 +3340,11 @@
     function Be(t, a, n) {
       i.innerHTML = "", r.textContent = "", l.hidden = !0, s.className = "gx-body k-end", s.innerHTML = '<div class="gx-end"><div class="gx-stars" aria-hidden="true">' + Y.res.map(function(e) {
         return '<i class="' + (!0 === e ? "on" : "h" === e ? "half" : "") + '"></i>'
-      }).join("") + '</div><p class="gx-score" tabindex="-1">' + t + '</p><p class="gx-line">' + a + "</p>" + (n || "") + '<div class="gx-endb"><button class="go bs-again">סבב נוסף</button><button class="abtn bs-done">סיום</button></div></div>', f.scrollTop = 0;
+      }).join("") + '</div><p class="gx-score" tabindex="-1">' + t + '</p><p class="gx-line">' + a + "</p>" + (n || "") + '<div class="gx-endb"><button class="go bs-again">סבב נוסף</button><button class="abtn bs-done">סיום</button></div></div>', f.scrollTop = 0, document.dispatchEvent(new CustomEvent("boostend", {
+        detail: {
+          k: Y.k
+        }
+      }));
       var o = e(".gx-score", s);
       o && o.focus({
         preventScroll: !0
